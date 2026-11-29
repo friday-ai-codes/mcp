@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "e1e1320392cc5e4d136d0e3a3ecfe5eef0857d01c0abea97e3bcc564aafc46a9"
+export const CLIENT_MANIFEST_HASH = "392bc3574de95b651c618076e33e81ac3eb9299da7851b7b7c51a1cf91de29aa"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -4243,7 +4243,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "蓝图 · 查看评审发现、可回答澄清、失锚线程与未决阻塞项"
     },
-    "description": "查看评审发现、可回答澄清、失锚线程与未决阻塞项。",
+    "description": "查看评审发现、可回答澄清、失锚线程与未决阻塞项。finding_groups 把开放中的评审发现按 rule_id 归并（severity、blocking、count、代表性 summary、thread_ids；阻塞组优先、数量降序），可按组向用户呈现，需要逐条处置时再按 thread_ids 到 findings 展开。",
     "endpoint": "/api/mcp/tools/get_blueprint_review/",
     "inputSchema": {
       "additionalProperties": false,
@@ -4438,6 +4438,46 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
             "string",
             "null"
           ]
+        },
+        "finding_groups": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "blocking": {
+                "type": "boolean"
+              },
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "rule_id": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "thread_ids": {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "rule_id",
+              "severity",
+              "blocking",
+              "count",
+              "summary",
+              "thread_ids"
+            ],
+            "type": "object"
+          },
+          "type": "array"
         },
         "findings": {
           "items": {
