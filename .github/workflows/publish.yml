@@ -2,6 +2,11 @@ name: Publish to npm
 
 on:
   workflow_dispatch:
+    inputs:
+      waive_live_evidence:
+        description: 豁免 live canary 证据的原因（留空 = 不豁免，必须 release_ready 才发版）
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -31,11 +36,28 @@ jobs:
           cache-dependency-path: mcp/pnpm-lock.yaml
       - name: Install ripgrep for repository contract tests
         run: sudo apt-get update && sudo apt-get install -y ripgrep
-      - name: Verify the accepted parent gitlink, contract and packed candidate
+      # 完整发布门禁（--release）：离线检查 + canary 证据报告。只有结论可发布时才导出 tarball：
+      # release_ready，或维护者填了豁免原因时的 release_ready_live_waived（原因记入门禁 JSON）。
+      - name: Run the release gate on the accepted parent gitlink
         env:
           UV_PYTHON: ${{ steps.python.outputs.python-path }}
           MCP_RELEASE_TARBALL: ${{ runner.temp }}/candidate.tgz
-        run: node scripts/verify-mcp-release.mjs "$GITHUB_SHA"
+          WAIVE_LIVE_EVIDENCE: ${{ inputs.waive_live_evidence }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./mcp/package.json').version")"
+          args=("$GITHUB_SHA" --release --canary-report "release-evidence/mcp/$VERSION/canary-report.json"
+            --output "$RUNNER_TEMP/release-gate.json")
+          if [ -n "$WAIVE_LIVE_EVIDENCE" ]; then
+            args+=(--waive-live "$WAIVE_LIVE_EVIDENCE")
+          fi
+          node scripts/verify-mcp-release.mjs "${args[@]}" > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-gate
+          path: ${{ runner.temp }}/release-gate.json
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: mcp-candidate
