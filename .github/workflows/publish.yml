@@ -1,12 +1,20 @@
 name: Publish to npm
 
+# 发版分两段：
+# 1. 维护者在父仓（Friday 主仓，内网 Gitea，不推 GitHub）本地跑完整门禁：
+#      node scripts/verify-mcp-release.mjs <本仓 main SHA> --release \
+#        --canary-report release-evidence/mcp/<version>/canary-report.json [--waive-live <原因>]
+#    覆盖 gitlink、契约生成、兼容基线、服务端 tests/mcp_tools、canary 报告等依赖父仓的检查。
+# 2. 本工作流只做包自身能独立复核的检查（类型检查 / 测试 / 构建 / 版本一致 / 版本未占用 /
+#    打包 / gitleaks / PAT 扫描），通过后用 npm trusted publishing 发布同一提交打出的 tarball。
+# 触发时必须填写第 1 步的结论，写进运行摘要留档。
+
 on:
   workflow_dispatch:
     inputs:
-      waive_live_evidence:
-        description: 豁免 live canary 证据的原因（留空 = 不豁免，必须 release_ready 才发版）
-        required: false
-        default: ""
+      parent_gate_result:
+        description: 父仓本地门禁结论（release_ready，或 release_ready_live_waived + 豁免原因）
+        required: true
 
 permissions:
   contents: read
@@ -14,50 +22,73 @@ permissions:
 jobs:
   preflight:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          repository: friday-ai-codes/friday-ai
-          ref: main
-          submodules: recursive
-      - uses: actions/setup-python@v6
-        id: python
-        with:
-          python-version: "3.14"
-      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
       - uses: pnpm/action-setup@v4
-        with:
-          package_json_file: mcp/package.json
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: mcp/pnpm-lock.yaml
-      - name: Install ripgrep for repository contract tests
-        run: sudo apt-get update && sudo apt-get install -y ripgrep
-      # 完整发布门禁（--release）：离线检查 + canary 证据报告。只有结论可发布时才导出 tarball：
-      # release_ready，或维护者填了豁免原因时的 release_ready_live_waived（原因记入门禁 JSON）。
-      - name: Run the release gate on the accepted parent gitlink
+          registry-url: https://registry.npmjs.org
+
+      - name: Record the parent gate result
         env:
-          UV_PYTHON: ${{ steps.python.outputs.python-path }}
-          MCP_RELEASE_TARBALL: ${{ runner.temp }}/candidate.tgz
-          WAIVE_LIVE_EVIDENCE: ${{ inputs.waive_live_evidence }}
+          PARENT_GATE_RESULT: ${{ inputs.parent_gate_result }}
         run: |
           set -euo pipefail
-          VERSION="$(node -p "require('./mcp/package.json').version")"
-          args=("$GITHUB_SHA" --release --canary-report "release-evidence/mcp/$VERSION/canary-report.json"
-            --output "$RUNNER_TEMP/release-gate.json")
-          if [ -n "$WAIVE_LIVE_EVIDENCE" ]; then
-            args+=(--waive-live "$WAIVE_LIVE_EVIDENCE")
+          case "$PARENT_GATE_RESULT" in
+            release_ready*) ;;
+            *) echo "::error::parent_gate_result 必须以 release_ready 开头"; exit 1 ;;
+          esac
+          {
+            echo "### 父仓门禁结论"
+            echo
+            echo "- 提交：\`$GITHUB_SHA\`"
+            echo "- 结论：$PARENT_GATE_RESULT"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+      - name: Versions aligned and unpublished
+        run: |
+          set -euo pipefail
+          NAME="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          CLI_VERSION="$(node dist/cli.js --version)"
+          if [ "$CLI_VERSION" != "$VERSION" ]; then
+            echo "::error::cli --version=$CLI_VERSION 与 package.json=$VERSION 不一致"; exit 1
           fi
-          node scripts/verify-mcp-release.mjs "${args[@]}" > /dev/null
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: release-gate
-          path: ${{ runner.temp }}/release-gate.json
-          if-no-files-found: warn
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "::error::$NAME@$VERSION 已被 npm 占用"; exit 1
+          fi
+          echo "- 包：\`$NAME@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pack the candidate
+        run: |
+          set -euo pipefail
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/pack.json"
+          FILE="$(node -p "require(process.env.RUNNER_TEMP + '/pack.json')[0].filename")"
+          mv "$RUNNER_TEMP/$FILE" "$RUNNER_TEMP/candidate.tgz"
+          mkdir -p "$RUNNER_TEMP/candidate"
+          tar -xzf "$RUNNER_TEMP/candidate.tgz" -C "$RUNNER_TEMP/candidate"
+          echo "- tarball sha256：\`$(sha256sum "$RUNNER_TEMP/candidate.tgz" | cut -d' ' -f1)\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Secret scan the tarball (gitleaks, redacted)
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/candidate:/candidate:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 \
+            dir --redact --no-banner /candidate
+
+      - name: PAT scan the tarball
+        run: |
+          if grep -rIlE 'friday_pat_[A-Za-z0-9_-]{16,}' "$RUNNER_TEMP/candidate"; then
+            echo "::error::tarball 中出现 Friday 访问令牌"; exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: mcp-candidate
