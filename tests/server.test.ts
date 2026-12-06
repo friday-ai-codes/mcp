@@ -130,10 +130,10 @@ describe('fRIDAY_TOOLS', () => {
     }
   })
 
-  it('定义了与服务端一致的 71 个工具', () => {
-    expect(FRIDAY_TOOLS).toHaveLength(71)
+  it('定义了与服务端一致的 73 个工具', () => {
+    expect(FRIDAY_TOOLS).toHaveLength(73)
     const names = FRIDAY_TOOLS.map(t => t.name)
-    expect(new Set(names).size).toBe(71)
+    expect(new Set(names).size).toBe(73)
     // 蓝图定向重试、finding 处置与终审（expose-blueprint-review-and-handoff）
     for (const name of ['get_blueprint_repo_plan', 'get_blueprint_merge_artifacts', 'retry_blueprint_repo_plan',
       'retry_blueprint_merge', 'resolve_blueprint_finding', 'dismiss_blueprint_finding',

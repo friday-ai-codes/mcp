@@ -1,6 +1,6 @@
 /**
  * 错误信封回归：真实 SDK Client 对 isError 结果同样按 outputSchema 校验 structuredContent。
- * 71 个工具里只有 12 个蓝图工具的 outputSchema 带错误分支，其余工具出错时若仍返回
+ * 73 个工具里只有 12 个蓝图工具的 outputSchema 带错误分支，其余工具出错时若仍返回
  * {error_code, http_status, retryable, run_id} 形状的 structuredContent，客户端会抛 -32602
  * 并丢失错误码。适配器改为把错误信封放在 _meta['friday/error']，仅在 schema 接受时保留
  * structuredContent。
@@ -89,14 +89,14 @@ function expectEnvelope(result: Awaited<ReturnType<Client['callTool']>>, tool: s
 }
 
 describe('error envelope over a real SDK client', () => {
-  it('has 71 tools of which only 12 declare the sanitized error branch', () => {
-    expect(FRIDAY_TOOLS).toHaveLength(71)
+  it('has 73 tools of which only 12 declare the sanitized error branch', () => {
+    expect(FRIDAY_TOOLS).toHaveLength(73)
     expect(errorBranchTools).toHaveLength(12)
   })
 
   it('the pre-fix shape is rejected by the outputSchema of every tool without an error branch', () => {
     const rejected = FRIDAY_TOOLS.filter(tool => !validators.getValidator(tool.outputSchema)(OLD_SHAPE).valid)
-    expect(rejected).toHaveLength(59)
+    expect(rejected).toHaveLength(61)
     expect(rejected.map(tool => tool.name).some(name => errorBranchTools.includes(name))).toBe(false)
   })
 
@@ -121,7 +121,7 @@ describe('error envelope over a real SDK client', () => {
           failures.push(tool.name)
         }
       }
-      expect(failures).toHaveLength(59)
+      expect(failures).toHaveLength(61)
       shape = 'new'
       for (const tool of FRIDAY_TOOLS) {
         const result = await rawClient.callTool({ name: tool.name, arguments: ARGS })
