@@ -32,16 +32,16 @@ describe('toolsets', () => {
   })
 
   it('解析参数：默认 recall、all 全开、未知值忽略、argv 优先于环境变量', () => {
-    expect([...parseToolsets(undefined)]).toEqual(['recall'])
+    expect([...parseToolsets(undefined)]).toEqual(['recall', 'project'])
     expect([...parseToolsets('all')].sort()).toEqual(['delivery', 'project', 'recall'])
     expect([...parseToolsets('recall, project, bogus')].sort()).toEqual(['project', 'recall'])
-    expect([...parseToolsets('bogus')]).toEqual(['recall'])
+    expect([...parseToolsets('bogus')]).toEqual(['recall', 'project'])
     expect([...toolsetsFromArgs(['--toolsets', 'delivery'], { FRIDAY_MCP_TOOLSETS: 'all' })]).toEqual(['delivery'])
     expect([...toolsetsFromArgs(['--toolsets=project'], {})]).toEqual(['project'])
     expect([...toolsetsFromArgs([], { FRIDAY_MCP_TOOLSETS: 'all' })].length).toBe(3)
   })
 
-  it('默认只列出召回工具；all 列出全部', async () => {
+  it('默认列出召回 + 项目上下文工具，不含交付类；all 列出全部', async () => {
     const list = async (toolsets?: Set<any>) => {
       const [clientT, serverT] = InMemoryTransport.createLinkedPair()
       await createServer({ toolsets }).connect(serverT)
@@ -51,7 +51,11 @@ describe('toolsets', () => {
       await client.close()
       return tools.map(t => t.name).sort()
     }
-    expect(await list(parseToolsets(undefined))).toEqual(RECALL)
+    expect(await list(parseToolsets('recall'))).toEqual(RECALL)
+    const defaults = await list(parseToolsets(undefined))
+    expect(defaults).toEqual(FRIDAY_TOOLS.filter(t => toolsetOf(t.name) !== 'delivery').map(t => t.name).sort())
+    expect(defaults).toContain('lookup_project_by_branch')
+    expect(defaults).not.toContain('execute_coding_plan')
     expect((await list(parseToolsets('all'))).length).toBe(FRIDAY_TOOLS.length)
   })
 

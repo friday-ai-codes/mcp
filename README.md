@@ -2,14 +2,14 @@
 
 [Friday AI](https://github.com/friday-ai-codes/friday-ai) 的 MCP（Model Context Protocol）server。把 Friday 的代码索引、Graph RAG、编码计划与 PR / MR 工具暴露给 Cursor / Claude Code / Codex 等 AI 编码助手。
 
-下文命令使用候选版本 `0.7.0`。发布前可在对应的父仓库递归检出后，进入 `mcp/` 运行 `pnpm install --frozen-lockfile && pnpm build`，用 `node dist/cli.js doctor` 检查本地构建。
+下文命令使用版本 `0.8.0`。发布前可在对应的父仓库递归检出后，进入 `mcp/` 运行 `pnpm install --frozen-lockfile && pnpm build`，用 `node dist/cli.js doctor` 检查本地构建。
 
 ## 配置（一条命令）
 
 在 Friday Web 控制台「个人资料 → 访问令牌」创建 PAT（明文只显示一次），然后：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.7.0 setup
+npx -y @friday-ai-codes/mcp@0.8.0 setup
 ```
 
 交互式中文向导一条龙：凭证问答 → 自动注册进本机 agent → 连通性测速（延迟 ms 高亮）→ 能力演示（随机介绍一个已索引仓库）。
@@ -17,12 +17,12 @@ npx -y @friday-ai-codes/mcp@0.7.0 setup
 脚本 / CI 场景用命令式 `init`：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.7.0 init --base-url https://friday.example.com --token <你的访问令牌>
+npx -y @friday-ai-codes/mcp@0.8.0 init --base-url https://friday.example.com --token <你的访问令牌>
 ```
 
 配置写入 `~/.friday/config.json`（权限 0600）。也可以用环境变量 `FRIDAY_BASE_URL` / `FRIDAY_ACCESS_TOKEN` 覆盖。
 
-运行 `npx -y @friday-ai-codes/mcp@0.7.0 doctor` 可查看客户端和服务端版本、契约版本及清单 SHA-256。
+运行 `npx -y @friday-ai-codes/mcp@0.8.0 doctor` 可查看客户端和服务端版本、契约版本及清单 SHA-256。
 `exact` 表示契约完全匹配，`additive` 表示服务端有兼容扩展，两者退出码均为 0。
 `incompatible` 会列出缺失或变更的工具并以非零状态退出。
 `unauthorized` 表示令牌被拒绝，`manifest_unavailable` 表示部署缺少清单接口，
@@ -33,11 +33,11 @@ npx -y @friday-ai-codes/mcp@0.7.0 init --base-url https://friday.example.com --t
 一条命令，自动探测已安装的 agent 并幂等注册：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.7.0 register
+npx -y @friday-ai-codes/mcp@0.8.0 register
 ```
 
 - Cursor：写入 `~/.cursor/mcp.json`（`--project` 时写 `./.cursor/mcp.json`）
-- Claude Code：执行 `claude mcp add friday -- npx -y @friday-ai-codes/mcp@0.7.0`
+- Claude Code：执行 `claude mcp add friday -- npx -y @friday-ai-codes/mcp@0.8.0 serve --toolsets recall,project`
 - Codex：追加 `[mcp_servers.friday]` 到 `~/.codex/config.toml`
 
 只新增 `friday` 条目，不覆盖既有配置；已注册则跳过。用 `--agent cursor|claude-code|codex`（可重复）指定目标，`--all` 注册全部。
@@ -54,11 +54,23 @@ npx -y @friday-ai-codes/mcp@0.7.0 register
 
 ## 工具集
 
-71 个工具对应 Friday `/api/mcp/tools/*` 端点，其中包括仓库发现（`route_repositories`）、Graph RAG 检索（`search_rag_chunks`、`find_related_chunks`）、精确文本检索（`grep_repository`）、仓库浏览（`get_repository` / `list_repository_files` / `get_repository_file`）、分析与计划（`analyze_repository` / `create_coding_plan` / `improve_coding_plan`）、执行与 MR（`execute_coding_plan` / `get_coding_execution` / `summarize_branch` / `create_merge_request`）、飞书工作项（`get_feishu_work_item_context` / `create_feishu_technical_plan` / `create_work_item_repo_tasks` / `execute_work_item_repo_tasks`）、学习案例（`create_learning_case` / `search_learning_cases`）、交付知识图谱（`search_delivery_knowledge` / `get_entity_timeline` / `get_related_entities`），以及技术蓝图的定向重试（`get_blueprint_repo_plan` / `retry_blueprint_repo_plan` / `get_blueprint_merge_artifacts` / `retry_blueprint_merge`）、评审发现处置（`resolve_blueprint_finding` / `dismiss_blueprint_finding`）、终审（`approve_technical_blueprint` / `request_technical_blueprint_changes`）与确认交接（`get_confirmed_blueprint_handoff`）。
+74 个工具对应 Friday `/api/mcp/tools/*` 端点，按用途分成三组，启动时只暴露开启的组：
+
+| 工具集 | 内容 | 默认 |
+| --- | --- | --- |
+| `recall` 代码召回 | `find_code`（一句话找代码：选仓 + 精确 / 语义检索 + 排序）、`describe_api`（接口路径 → 后端仓、路由、实现、请求 / 响应字段）、`expand_code_context`（某段代码的调用方 / 被调用方 / 类型）、`route_repositories`、`get_repository`、`list_repository_files`、`get_repository_file`、`grep_repository`、`search_rag_chunks` | 开 |
+| `project` 项目上下文 | 按分支召回项目（`lookup_project_by_branch`）、项目文档与记忆、交付知识图谱、学习案例、会话知识、代码图谱分析（`graph_query` / `impact_analysis` / `trace_call_path` 等） | 开 |
+| `delivery` 交付执行 | 分析与编码计划、容器化执行、MR、飞书工作项、技术蓝图全流程 | 关 |
+
+选择方式：`serve --toolsets recall,project,delivery`（或 `all`），也可以设环境变量 `FRIDAY_MCP_TOOLSETS`。`register` 新注册时写入 `--toolsets recall,project`，不改动已有注册。调用没开启的工具会直接返回 `tool_not_enabled`，不访问服务端。
+
+要用 `friday-code` / `friday-feishu` / `friday-solution` 等交付技能，把注册里的参数改成 `--toolsets all`。
+
+`find_code` 会自动带上当前仓：MCP 从启动目录的 `git remote get-url origin` 推出项目路径（也可用 `FRIDAY_REPOSITORY` 指定），`doctor` 会显示 `current_repository` 和已开启的工具集。
 
 每个工具都带 MCP 标准 `annotations`（中文 `title` 按「阶段 · 动作」分组 + `readOnlyHint` / `idempotentHint` / `openWorldHint` 行为提示）。
 
-配合 [Friday AI skills](https://github.com/friday-ai-codes/skills)（4 个技能：`friday` / `friday-code` / `friday-feishu` / `friday-memory`）使用效果最佳，一键全装：
+配合 [Friday AI skills](https://github.com/friday-ai-codes/skills) 使用效果最佳。默认安装核心包（`friday` / `friday-dev` / `friday-memory` / `friday-recall` 和 `friday-research` 子代理），交付类技能用 `--pack delivery` 追加：
 
 ```bash
 npx @friday-ai-codes/skills

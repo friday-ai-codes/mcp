@@ -1,5 +1,5 @@
 /**
- * 工具集（layer-code-recall 5.2）：默认只暴露「代码召回」工具，交付 / 蓝图类工具按需开启。
+ * 工具集（layer-code-recall 5.2）：默认暴露「代码召回」与「项目上下文」工具，交付 / 蓝图类工具按需开启。
  *
  * - recall：找仓、找代码、读文件、接口契约、相关代码展开；
  * - project：项目上下文、项目记忆、交付知识、会话知识、代码图谱分析；
@@ -58,13 +58,16 @@ export function toolsetOf(name: string): Toolset {
   return 'delivery'
 }
 
-/** 解析 `--toolsets` / 环境变量；未知值忽略，最终为空时回落 recall。 */
+/** 默认工具集：对齐默认核心技能包（friday / friday-dev / friday-memory / friday-recall）。 */
+export const DEFAULT_TOOLSETS: readonly Toolset[] = ['recall', 'project']
+
+/** 解析 `--toolsets` / 环境变量；未知值忽略，最终为空时回落默认工具集。 */
 export function parseToolsets(raw: string | undefined | null): Set<Toolset> {
   const values = String(raw ?? '').split(',').map(v => v.trim().toLowerCase()).filter(Boolean)
   if (values.includes('all'))
     return new Set(TOOLSETS)
   const picked = new Set(values.filter((v): v is Toolset => (TOOLSETS as readonly string[]).includes(v)))
-  return picked.size ? picked : new Set<Toolset>(['recall'])
+  return picked.size ? picked : new Set<Toolset>(DEFAULT_TOOLSETS)
 }
 
 /** 从 argv（`--toolsets x` 或 `--toolsets=x`）与环境变量取工具集，argv 优先。 */

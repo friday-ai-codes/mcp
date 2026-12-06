@@ -19,7 +19,7 @@ export type AgentName = 'cursor' | 'claude-code' | 'codex'
 export const SUPPORTED_AGENTS: AgentName[] = ['cursor', 'claude-code', 'codex']
 
 // 新注册显式写上默认工具集，便于用户看到并按需改成 all（layer-code-recall 5.4）
-const SERVE_ARGS = ['serve', '--toolsets', 'recall']
+const SERVE_ARGS = ['serve', '--toolsets', 'recall,project']
 const SERVER_ENTRY = { command: 'npx', args: ['-y', PINNED_PACKAGE, ...SERVE_ARGS] }
 
 export interface RegisterResult {
@@ -116,7 +116,7 @@ function registerClaudeCode(project: boolean): RegisterResult {
 const CODEX_SNIPPET = `
 [mcp_servers.friday]
 command = "npx"
-args = ["-y", "${PINNED_PACKAGE}", "serve", "--toolsets", "recall"]
+args = ["-y", "${PINNED_PACKAGE}", "serve", "--toolsets", "recall,project"]
 `
 
 function registerCodex(): RegisterResult {
