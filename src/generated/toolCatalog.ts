@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "9e5ef1c43dfd20bcfe2f8a526fbe3d20b4011434d542c5032d8a2a1b8fcbc346"
+export const CLIENT_MANIFEST_HASH = "e689680dbe35a070a1234c663248b726f4767a79ae831b548e955a6d8be989cf"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -2339,6 +2339,157 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "type": "object"
     },
     "route_name": "mcp-tool-execute-work-item-repo-tasks"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "代码图谱 · 相关代码展开"
+    },
+    "description": "读到一段代码后，查它相关的代码：给仓库 + 文件 + 行号（或符号名），返回所在定义、它调用的函数（接口方法会展开到具体实现）、调用它的地方、它用到的类型，每项带位置和签名行。基于 SCIP 精确图谱，单次查库约几十毫秒；depth=2 可再往下一层。需要看代码正文时设 include_code（最多 3 段）。仓库没有 SCIP 时退回按名字 grep，标 precision=approximate。",
+    "endpoint": "/api/mcp/tools/expand_code_context/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "budget_chars": {
+          "default": 5000,
+          "maximum": 40000,
+          "minimum": 500,
+          "type": "integer"
+        },
+        "depth": {
+          "default": 1,
+          "maximum": 2,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "directions": {
+          "default": [],
+          "description": "要展开的方向，默认 callees/callers/types",
+          "items": {
+            "enum": [
+              "callees",
+              "callers",
+              "types"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "file_path": {
+          "default": "",
+          "description": "文件路径",
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "include_code": {
+          "default": 0,
+          "description": "附带代码的段数（每段≤40行）",
+          "maximum": 3,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "limit_per_direction": {
+          "default": 8,
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "line": {
+          "default": null,
+          "description": "行号（与 file_path 搭配）",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "repository_id": {
+          "description": "仓库 UUID",
+          "format": "uuid",
+          "type": "string"
+        },
+        "symbol": {
+          "default": "",
+          "description": "符号名（不给行号时用）",
+          "maxLength": 255,
+          "type": "string"
+        }
+      },
+      "required": [
+        "repository_id"
+      ],
+      "type": "object"
+    },
+    "name": "expand_code_context",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "callees": {
+          "items": {},
+          "type": "array"
+        },
+        "callers": {
+          "items": {},
+          "type": "array"
+        },
+        "code": {
+          "items": {},
+          "type": "array"
+        },
+        "commit_sha": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "string"
+        },
+        "references": {
+          "items": {},
+          "type": "array"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "start": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "suggestions": {
+          "items": {},
+          "type": "array"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "types": {
+          "items": {},
+          "type": "array"
+        },
+        "uses": {
+          "items": {},
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "status"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-expand-code-context"
   },
   {
     "annotations": {
