@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "aa07e2d06c42376ee90afa3b23054df4619a5d881cdf5d15c287604587977357"
+export const CLIENT_MANIFEST_HASH = "9e5ef1c43dfd20bcfe2f8a526fbe3d20b4011434d542c5032d8a2a1b8fcbc346"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -1710,6 +1710,114 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "type": "object"
     },
     "route_name": "mcp-tool-create-work-item-repo-tasks"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "接口 · 契约与实现"
+    },
+    "description": "给一个 HTTP 接口路径（可带方法），一次返回：后端仓、路由注册位置、处理函数和实现函数的位置与签名、请求和响应结构的字段（Kratos 接口读 proto message）。写页面要知道接口传什么、回什么、后端在哪时首选它，不必先选仓再 grep。接口表里没有这条路由时按「路径首段 = 服务名」给出后端仓并标 route_unresolved；多个仓都有同名路径时列出 candidates（status=ambiguous）。只读，不触发 clone / fetch。",
+    "endpoint": "/api/mcp/tools/describe_api/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "method": {
+          "default": "",
+          "description": "HTTP 方法（GET/POST/...），可选；同一路径有多个方法时用于消歧",
+          "maxLength": 16,
+          "type": "string"
+        },
+        "path": {
+          "description": "HTTP 接口路径，如 /study-practice/training/subsections/progress；可带路径参数模板",
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "repository_id": {
+          "default": null,
+          "description": "限定在某个后端仓里查找（可选）",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "describe_api",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "backend_repositories": {
+          "items": {},
+          "type": "array"
+        },
+        "backend_repository": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "candidates": {
+          "items": {},
+          "type": "array"
+        },
+        "detail_unavailable": {
+          "type": "string"
+        },
+        "implementation": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "next": {
+          "items": {},
+          "type": "array"
+        },
+        "path": {
+          "type": "string"
+        },
+        "request": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "response": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "route": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "rpc": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "suggestions": {
+          "items": {},
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "status",
+        "path"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-describe-api"
   },
   {
     "annotations": {
