@@ -18,7 +18,9 @@ export type AgentName = 'cursor' | 'claude-code' | 'codex'
 
 export const SUPPORTED_AGENTS: AgentName[] = ['cursor', 'claude-code', 'codex']
 
-const SERVER_ENTRY = { command: 'npx', args: ['-y', PINNED_PACKAGE] }
+// 新注册显式写上默认工具集，便于用户看到并按需改成 all（layer-code-recall 5.4）
+const SERVE_ARGS = ['serve', '--toolsets', 'recall']
+const SERVER_ENTRY = { command: 'npx', args: ['-y', PINNED_PACKAGE, ...SERVE_ARGS] }
 
 export interface RegisterResult {
   agent: AgentName
@@ -89,7 +91,7 @@ function registerClaudeCode(project: boolean): RegisterResult {
     return {
       agent: 'claude-code',
       status: 'manual',
-      detail: `未找到 claude 命令。手动运行: claude mcp add --scope user friday -- npx -y ${PINNED_PACKAGE}`,
+      detail: `未找到 claude 命令。手动运行: claude mcp add --scope user friday -- npx -y ${PINNED_PACKAGE} ${SERVE_ARGS.join(' ')}`,
     }
   }
   try {
@@ -97,7 +99,7 @@ function registerClaudeCode(project: boolean): RegisterResult {
     const scopeArgs = project ? [] : ['--scope', 'user']
     const output = execFileSync(
       'claude',
-      ['mcp', 'add', ...scopeArgs, 'friday', '--', 'npx', '-y', PINNED_PACKAGE],
+      ['mcp', 'add', ...scopeArgs, 'friday', '--', 'npx', '-y', PINNED_PACKAGE, ...SERVE_ARGS],
       { encoding: 'utf-8' },
     )
     return { agent: 'claude-code', status: 'registered', detail: output.trim() || 'claude mcp add 完成' }
@@ -114,7 +116,7 @@ function registerClaudeCode(project: boolean): RegisterResult {
 const CODEX_SNIPPET = `
 [mcp_servers.friday]
 command = "npx"
-args = ["-y", "${PINNED_PACKAGE}"]
+args = ["-y", "${PINNED_PACKAGE}", "serve", "--toolsets", "recall"]
 `
 
 function registerCodex(): RegisterResult {

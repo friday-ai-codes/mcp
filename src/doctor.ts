@@ -1,3 +1,4 @@
+import { detectCurrentRepository, toolsetsFromArgs } from './toolsets.js'
 import { resolveConfig } from './config.js'
 import { compareDeployment, parseDeployment } from './contractDiff.js'
 import { registrationStatus } from './register.js'
@@ -19,6 +20,7 @@ export async function runDoctor(fetchImpl: typeof fetch = fetch): Promise<number
   }
 
   console.log(`client_version=${SERVER_VERSION} client_contract_version=${CLIENT_CONTRACT_VERSION} bundled_hash=${CLIENT_MANIFEST_HASH}`)
+  console.log(`current_repository=${detectCurrentRepository() ?? 'none'} toolsets=${[...toolsetsFromArgs([])].join(',')}`)
   const fail = (status: string) => {
     console.error(`doctor=${status}`)
     return 1

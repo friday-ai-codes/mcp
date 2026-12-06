@@ -19,6 +19,7 @@ import { detectAgents, registerAgent, SUPPORTED_AGENTS } from './register.js'
 import { runDoctor } from './doctor.js'
 import type { AgentName } from './register.js'
 import { runStdioServer, SERVER_VERSION } from './server.js'
+import { detectCurrentRepository, toolsetsFromArgs } from './toolsets.js'
 import { interactiveInit, runSetup } from './setup.js'
 import { banner, pc } from './ui.js'
 
@@ -195,13 +196,17 @@ async function main(): Promise<void> {
     return
   }
 
-  if (command && command !== 'serve') {
+  if (command && command !== 'serve' && !command.startsWith('--toolsets')) {
     console.error(`未知命令: ${command}（可用: setup / init / register / doctor / serve）`)
     process.exitCode = 1
     return
   }
 
-  await runStdioServer()
+  const serveArgs = command === 'serve' ? rest : process.argv.slice(2)
+  await runStdioServer({
+    toolsets: toolsetsFromArgs(serveArgs),
+    currentRepository: detectCurrentRepository(),
+  })
 }
 
 main().catch((e) => {

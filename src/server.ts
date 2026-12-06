@@ -33,6 +33,8 @@ import { isObject, persistConfirmedHandoff, success } from './resultAdapters.js'
 import type { FridayConfig } from './config.js'
 import { resolveConfig } from './config.js'
 import { FRIDAY_TOOLS } from './tools.js'
+import type { Toolset } from './toolsets.js'
+import { CURRENT_REPOSITORY_TOOLS, toolsetOf } from './toolsets.js'
 import { SERVER_VERSION } from './packageIdentity.js'
 
 export const SERVER_NAME = 'friday'
@@ -61,13 +63,25 @@ export class RunContext {
  *
  * 所有出口（含 persistConfirmedHandoff 的本地错误）统一经 finalizeError 规整错误信封。
  */
+export interface ServerOptions {
+  /** 启用的工具集；缺省全部（兼容直接调用 callFridayTool 的单测与旧行为）。 */
+  toolsets?: Set<Toolset>
+  /** 当前仓项目路径；find_code 未带 from_repository 时自动补上。 */
+  currentRepository?: string | null
+}
+
 export async function callFridayTool(
   toolName: string,
   args: Record<string, unknown>,
   runContext: RunContext,
   fetchImpl: typeof fetch = fetch,
   configResolver: () => FridayConfig | null = resolveConfig,
+  options: ServerOptions = {},
 ): Promise<ToolResult> {
+  if (options.toolsets && toolsByName.has(toolName) && !options.toolsets.has(toolsetOf(toolName)))
+    return finalizeError(clientError('tool_not_enabled', runContext.runId))
+  if (options.currentRepository && CURRENT_REPOSITORY_TOOLS.has(toolName) && !args.from_repository)
+    args = { ...args, from_repository: options.currentRepository }
   const tool = toolsByName.get(toolName)
   const result: ToolResult = tool
     ? await dispatchFridayTool(tool, args, runContext, fetchImpl, configResolver)
@@ -163,15 +177,16 @@ async function dispatchFridayTool(
   return success(body)
 }
 
-export function createServer(): Server {
+export function createServer(options: ServerOptions = {}): Server {
   const server = new Server(
     { name: SERVER_NAME, version: SERVER_VERSION },
     { capabilities: { tools: {} } },
   )
   const runContext = new RunContext()
+  const enabled = options.toolsets
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: FRIDAY_TOOLS.map(t => ({
+    tools: FRIDAY_TOOLS.filter(t => !enabled || enabled.has(toolsetOf(t.name))).map(t => ({
       name: t.name,
       title: t.annotations.title,
       description: t.description,
@@ -183,14 +198,14 @@ export function createServer(): Server {
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params
-    return callFridayTool(name, (args ?? {}) as Record<string, unknown>, runContext)
+    return callFridayTool(name, (args ?? {}) as Record<string, unknown>, runContext, fetch, resolveConfig, options)
   })
 
   return server
 }
 
-export async function runStdioServer(): Promise<void> {
-  const server = createServer()
+export async function runStdioServer(options: ServerOptions = {}): Promise<void> {
+  const server = createServer(options)
   const transport = new StdioServerTransport()
   await server.connect(transport)
 }

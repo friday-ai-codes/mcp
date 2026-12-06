@@ -7,6 +7,7 @@ const clientMessages = {
   mcp_authentication_failed: '令牌无效或已失效，或当前用户无权访问此工具。请检查 Friday 访问令牌。',
   mcp_invalid_json: 'Friday 响应不是 JSON。',
   mcp_unknown_tool: '未知工具。',
+  tool_not_enabled: '该工具不在当前启用的工具集里。默认只开启代码召回工具；需要时用 --toolsets all（或 FRIDAY_MCP_TOOLSETS=all）重新注册 / 启动 MCP。',
   mcp_manifest_mismatch: 'Friday 工具响应不符合本地契约。',
   handoff_binding_invalid: '交接包与确认坐标不符。',
   blueprint_delivery_not_ready: '蓝图业务交付合同未就绪。',
