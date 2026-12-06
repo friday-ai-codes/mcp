@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "392bc3574de95b651c618076e33e81ac3eb9299da7851b7b7c51a1cf91de29aa"
+export const CLIENT_MANIFEST_HASH = "aa07e2d06c42376ee90afa3b23054df4619a5d881cdf5d15c287604587977357"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -6425,7 +6425,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "properties": {
         "all_repositories": {
           "default": false,
-          "description": "对全部已索引仓库检索（显式 opt-in，受 max_repos 限制）",
+          "description": "对全部已索引仓库检索：在各仓默认分支的索引快照上并发精确匹配，只返回有命中的仓，并给出 searched/matched/skipped 仓数；不支持 branch。不知道在哪个仓时用它找错误码、配置键、接口路径等字面量",
           "type": "boolean"
         },
         "branch": {
@@ -6479,7 +6479,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
         },
         "max_repos": {
           "default": 10,
-          "description": "跨仓检索的仓库数上限",
+          "description": "repository_ids 跨仓检索的仓库数上限（all_repositories 不受此限）",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
@@ -6552,6 +6552,12 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
     "outputSchema": {
       "additionalProperties": true,
       "properties": {
+        "failed_repositories": {
+          "type": "integer"
+        },
+        "matched_repositories": {
+          "type": "integer"
+        },
         "output_mode": {
           "type": "string"
         },
@@ -6565,6 +6571,12 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
         "run_id": {
           "minLength": 1,
           "type": "string"
+        },
+        "searched_repositories": {
+          "type": "integer"
+        },
+        "skipped_repositories": {
+          "type": "integer"
         },
         "total_matches": {
           "type": "integer"
