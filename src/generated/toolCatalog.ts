@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "e689680dbe35a070a1234c663248b726f4767a79ae831b548e955a6d8be989cf"
+export const CLIENT_MANIFEST_HASH = "7f2d52053c56770a45a4a9c4d9816b301db0924a2607686365cea4c11ca22a40"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -2490,6 +2490,228 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "type": "object"
     },
     "route_name": "mcp-tool-expand-code-context"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "检索 · 找相关仓与代码位置"
+    },
+    "description": "找代码的首选入口：给一段自由文本（可含接口路径、文件:行号、函数名、错误码、仓库名），一次返回相关仓（附来源标签：named 点名 / endpoint 接口命中 / service_prefix / semantic 语义）和相关文件位置（仓、文件、行号、一行预览、分数），默认不带正文。有字面量时在相关仓或全部仓精确搜索；否则在前 3 个相关仓做向量检索，并用 jev 判断哪些文件值得读。拿到位置后用 get_repository_file 按行号读、用 expand_code_context 看上下游。结果多时用 next_cursor 续页；detail=snippets 每条附 20 行代码。",
+    "endpoint": "/api/mcp/tools/find_code/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "anchors": {
+          "additionalProperties": true,
+          "description": "调用方已抽好的线索（可选，优先于自动抽取）",
+          "properties": {
+            "api_paths": {
+              "default": [],
+              "items": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 10,
+              "type": "array"
+            },
+            "file_paths": {
+              "default": [],
+              "items": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 10,
+              "type": "array"
+            },
+            "identifiers": {
+              "default": [],
+              "items": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 10,
+              "type": "array"
+            },
+            "literals": {
+              "default": [],
+              "items": {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 10,
+              "type": "array"
+            },
+            "repositories": {
+              "default": [],
+              "items": {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 10,
+              "type": "array"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "budget_chars": {
+          "default": null,
+          "maximum": 40000,
+          "minimum": 2000,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cursor": {
+          "default": 0,
+          "description": "续页游标（上次返回的 next_cursor）",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "detail": {
+          "default": "locations",
+          "enum": [
+            "locations",
+            "snippets"
+          ],
+          "type": "string"
+        },
+        "from_repository": {
+          "default": "",
+          "description": "当前所在仓（项目路径如 frontend/onion-learning 或仓库 ID）；MCP 客户端会自动填",
+          "maxLength": 300,
+          "type": "string"
+        },
+        "limit": {
+          "default": 30,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "description": "自由文本问题；可含接口路径、文件:行号、标识符、仓库名",
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "rank": {
+          "default": "jev",
+          "enum": [
+            "jev",
+            "none"
+          ],
+          "type": "string"
+        },
+        "repositories": {
+          "default": [],
+          "description": "scope=repositories 时指定的仓（名字或 ID）",
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "type": "array"
+        },
+        "scope": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "repositories",
+            "all"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "name": "find_code",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "anchors": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "current_repository": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fallback": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ranker": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "repositories": {
+          "items": {},
+          "type": "array"
+        },
+        "results": {
+          "items": {},
+          "type": "array"
+        },
+        "retrieval_status": {
+          "type": "string"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "searched": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "suggestions": {
+          "items": {},
+          "type": "array"
+        },
+        "total_results": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "status",
+        "anchors",
+        "current_repository",
+        "repositories",
+        "results",
+        "total_results",
+        "searched",
+        "ranker",
+        "fallback",
+        "retrieval_status",
+        "next_cursor"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-find-code"
   },
   {
     "annotations": {
