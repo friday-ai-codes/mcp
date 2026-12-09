@@ -137,7 +137,7 @@ const publicCodes = new Set([
   'not_blueprint_session', 'not_editable', 'not_feature_solution_session', 'not_found',
   'not_member', 'pending_unavailable', 'permission_denied', 'project_not_found',
   'project_unresolved', 'repo_task_matrix_empty', 'repo_task_not_found', 'repo_task_required',
-  'repository_access_denied', 'repository_not_found', 'repository_not_indexed', 'session_not_found',
+  'repository_access_denied', 'repository_not_found', 'repository_not_indexed', 'repository_not_servable', 'session_not_found',
   'session_not_owned', 'stale', 'symbol_not_found', 'technical_plan_not_found', 'throttled', 'unavailable', 'work_item_context_not_found',
   // Repository confirmation gate and execution admission (expose-blueprint-repository-gate).
   'blueprint_gate_already_locked', 'blueprint_gate_content_invalid', 'blueprint_gate_pending_clarification',

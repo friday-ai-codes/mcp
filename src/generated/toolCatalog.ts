@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "7f2d52053c56770a45a4a9c4d9816b301db0924a2607686365cea4c11ca22a40"
+export const CLIENT_MANIFEST_HASH = "95093ebca768f8fd52ad59d4ed24d619645e283cf85f0de65a21589e039399d4"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -9640,6 +9640,17 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "maxItems": 20,
           "type": "array"
         },
+        "repository_paths": {
+          "default": [],
+          "description": "GitLab 项目路径列表（namespace/project，不区分大小写）",
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
         "top_k": {
           "default": 30,
           "description": "召回 chunk 数",
@@ -9688,12 +9699,30 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "items": {},
           "type": "array"
         },
+        "retrieval_failures": {
+          "items": {},
+          "type": "array"
+        },
+        "retrieval_status": {
+          "enum": [
+            "ok",
+            "partial"
+          ],
+          "type": "string"
+        },
         "run_id": {
           "minLength": 1,
           "type": "string"
         },
         "total_tokens": {
           "type": "integer"
+        },
+        "unresolved_repository_paths": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "required": [
