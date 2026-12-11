@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "95093ebca768f8fd52ad59d4ed24d619645e283cf85f0de65a21589e039399d4"
+export const CLIENT_MANIFEST_HASH = "7a2d7ea414a89919b1501e4d67d7280c4fd4fc979be9b9a1904350f46de7fa37"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -9810,6 +9810,688 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "type": "object"
     },
     "route_name": "mcp-tool-search-session-knowledge"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 取消运行"
+    },
+    "description": "取消运行（需要空间成员权限；挂项目的运行还须是项目成员）。已结束的运行返回 409。",
+    "endpoint": "/api/mcp/tools/sop_cancel/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "sop_run_id": {
+          "description": "sop_start 返回的 sop_run_id",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_cancel",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "accepted",
+        "status",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-cancel"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 可启动的流程"
+    },
+    "description": "列出空间里已发布、可启动的 SOP 及每条要哪些运行输入（name / required / default）。用接口令牌时空间取令牌所在空间；先调它再用 sop_start 启动。",
+    "endpoint": "/api/mcp/tools/sop_definitions/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "query": {
+          "default": "",
+          "description": "按名称或标识过滤",
+          "maxLength": 200,
+          "type": "string"
+        },
+        "space_id": {
+          "description": "空间 ID；用接口令牌时可省（取令牌的空间）。",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "sop_definitions",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definitions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "space_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "definitions",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-definitions"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 运行事件"
+    },
+    "description": "按序号增量读运行事件（节点开始 / 结束、脚本步骤 script_step、人工任务、推送等）：after 传上次返回的 next_after。",
+    "endpoint": "/api/mcp/tools/sop_events/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "after": {
+          "default": 0,
+          "description": "上次的 next_after",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "limit": {
+          "default": 200,
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "sop_run_id": {
+          "description": "sop_start 返回的 sop_run_id",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_events",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "events": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "next_after": {
+          "type": "integer"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "events",
+        "next_after",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-events"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 节点与会话日志"
+    },
+    "description": "读节点日志（脚本输出、执行器日志），给 session_id 读智能体会话日志；节点还在跑也能读。不带 cursor 返回最后一页；追新行时把上次返回的 after 作为 cursor 传入。日志里的密钥已打码。",
+    "endpoint": "/api/mcp/tools/sop_logs/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "attempt": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "child_run_id": {
+          "description": "节点在子运行里时给子运行 ID",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cursor": {
+          "default": "",
+          "description": "追新行时传上次的 after",
+          "type": "string"
+        },
+        "item": {
+          "default": "",
+          "description": "按列表扇出的项键",
+          "type": "string"
+        },
+        "limit": {
+          "default": 200,
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "node_key": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "repository": {
+          "default": "",
+          "type": "string"
+        },
+        "session_id": {
+          "default": "",
+          "description": "智能体会话 ID（读会话日志）",
+          "type": "string"
+        },
+        "sop_run_id": {
+          "description": "sop_start 返回的 sop_run_id",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "node_key"
+      ],
+      "type": "object"
+    },
+    "name": "sop_logs",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "after": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "node_key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "node_key",
+        "lines",
+        "after",
+        "open",
+        "exists",
+        "truncated",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-logs"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 推送运行分支"
+    },
+    "description": "把运行工作区里各仓运行分支上已有的提交推到远端，逐仓返回结果（pushed / up_to_date / failed / skipped）；只推已提交的内容、不替人提交、不改运行状态。运行在任何非终态都可以调，已结束返回 409 push_refused。",
+    "endpoint": "/api/mcp/tools/sop_push/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "sop_run_id": {
+          "description": "sop_start 返回的 sop_run_id",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_push",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "repositories": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "status",
+        "repositories",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-push"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 回应人工任务"
+    },
+    "description": "回应运行里的人工任务（审批、提问、表单、密钥）：task_id 取自 sop_wait / sop_status 的 human_tasks，response 按任务的 response_schema 填，如 {\"choice\": \"approve\"}、{\"text\": \"…\"}、{\"values\": {…}}。只有任务处理人（或空间管理员）能回应；必须先把问题呈现给用户并拿到真实答复再调。已被回应返回 409 already_answered。",
+    "endpoint": "/api/mcp/tools/sop_respond/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "response": {
+          "additionalProperties": true,
+          "description": "按任务的 response_schema：{\"choice\": \"approve\"} / {\"text\": \"…\"} / {\"values\": {…}}",
+          "type": "object"
+        },
+        "task_id": {
+          "description": "sop_wait 返回的 human_tasks[].id",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "response"
+      ],
+      "type": "object"
+    },
+    "name": "sop_respond",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "task": {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      },
+      "required": [
+        "task",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-respond"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 启动运行"
+    },
+    "description": "启动一次 SOP 运行：definition_id 可填定义 ID 或标识 key，inputs 按 sop_definitions 给出的输入填；带 idempotency_key 时重复调用只起一个运行（created=false 返回已有运行）。返回 sop_run_id，之后用 sop_wait 等它需要人或结束。preflight 列出启动前查不到的变量 / 密钥名（只提醒、不阻断）。",
+    "endpoint": "/api/mcp/tools/sop_start/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definition_id": {
+          "description": "SOP 定义 ID（UUID）或标识 key；标识按令牌空间（或 space_id）解析。",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "idempotency_key": {
+          "default": "",
+          "description": "同一个键重复调用只起一个运行（返回已有运行）",
+          "maxLength": 150,
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "运行输入；先用 sop_definitions 看要哪些",
+          "type": "object"
+        },
+        "project_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repositories": {
+          "default": [],
+          "description": "[{repository_key, branch?, disposition?, base_commit?, writable?}]",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "space_id": {
+          "description": "按标识 key 启动且不是接口令牌时必填",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "variables": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "本次运行的普通变量",
+          "type": "object"
+        },
+        "work_item_id": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "definition_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_start",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "created": {
+          "type": "boolean"
+        },
+        "preflight": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "created",
+        "status",
+        "run",
+        "preflight",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-start"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 运行状态"
+    },
+    "description": "读运行的当前状态：运行摘要、每个节点各次执行（状态、结果、摘要、报错）、子运行、仓库清单，以及还开着的人工待办。",
+    "endpoint": "/api/mcp/tools/sop_status/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "sop_run_id": {
+          "description": "sop_start 返回的 sop_run_id",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_status",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "human_tasks": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "run": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "status",
+        "run",
+        "human_tasks",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-status"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 等到需要人或结束"
+    },
+    "description": "阻塞等待运行：运行需要人（reason=needs_human）、到终态（terminal）或超时（timeout）三者先到其一就返回，不影响运行本身。needs_human 时 human_tasks 列出你能回应的待办（标题、正文、response_schema），把问题原样转给用户、拿到答复后用 sop_respond 回应；waiting_on_others 是在等别人处理的待办数。超时就再调一次继续等。",
+    "endpoint": "/api/mcp/tools/sop_wait/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "sop_run_id": {
+          "description": "sop_start 返回的 sop_run_id",
+          "format": "uuid",
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "description": "最长等待秒数（缺省 60，上限由服务端设置，默认 600）",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "sop_run_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_wait",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "human_tasks": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "enum": [
+            "needs_human",
+            "terminal",
+            "timeout"
+          ],
+          "type": "string"
+        },
+        "run": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "waited_ms": {
+          "type": "integer"
+        },
+        "waiting_on_others": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "reason",
+        "status",
+        "run",
+        "human_tasks",
+        "waiting_on_others",
+        "waited_ms",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-wait"
   },
   {
     "annotations": {
