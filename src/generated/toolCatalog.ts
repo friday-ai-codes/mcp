@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "ed463ef8bc9798cc5898a805bd0ea559d03e35a7dc833a96a51cc4905a5b2a5a"
+export const CLIENT_MANIFEST_HASH = "d20c665754b87debb7677c71761fb60e5a5e3a7120ab07a1c07d3b548f19ff4c"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -10231,20 +10231,44 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "additionalProperties": true,
       "properties": {
         "action": {
-          "description": "运行与节点恢复动作：pause / resume / refresh（刷新停滞运行快照）/ retry_node / rerun_from",
+          "description": "运行与节点治理动作：pause / resume / refresh（刷新停滞运行快照）/ retry_node / rerun_from / force_pass（受控放行）/ extend_deadline（延长节点执行截止时间）/ patch_node（现场局部热修）/ sync_patch_to_draft（将现场热修合回定义草稿）",
           "enum": [
             "pause",
             "resume",
             "refresh",
             "retry_node",
-            "rerun_from"
+            "rerun_from",
+            "force_pass",
+            "extend_deadline",
+            "patch_node",
+            "sync_patch_to_draft"
           ],
+          "type": "string"
+        },
+        "extra_seconds": {
+          "description": "action=extend_deadline 时延长的秒数（60 ~ 86400）",
+          "maximum": 86400,
+          "minimum": 60,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "force": {
+          "default": false,
+          "description": "action=sync_patch_to_draft 且草稿同节点已被改动时是否强制覆盖",
+          "type": "boolean"
+        },
+        "idempotency_key": {
+          "default": "",
+          "description": "action=patch_node 可选控制幂等键",
+          "maxLength": 128,
           "type": "string"
         },
         "node_key": {
           "default": "",
-          "description": "action 为 retry_node 或 rerun_from 时必填的目标节点 key",
-          "maxLength": 64,
+          "description": "节点操作必填的目标节点 key（或子流程实例路径如 stage1/verify）",
+          "maxLength": 256,
           "type": "string"
         },
         "note": {
@@ -10252,6 +10276,45 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "description": "action=rerun_from 时的补充修复指示（注入智能体提示词与 FRIDAY_RERUN_NOTE）",
           "maxLength": 4000,
           "type": "string"
+        },
+        "override_policy": {
+          "description": "action=refresh 且运行包含现场热修覆盖层时显式指定的策略（reapply 或 drop）",
+          "enum": [
+            "reapply",
+            "drop",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "patch": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "action=patch_node 时的节点局部增量补丁（如 {\"config\": {\"script\": \"...\"}}，禁止修改凭据或 runIn）",
+          "type": "object"
+        },
+        "reason": {
+          "default": "",
+          "description": "action=force_pass（必填，>=4 字）或 extend_deadline 时的审计说明",
+          "maxLength": 500,
+          "type": "string"
+        },
+        "retry_after": {
+          "default": false,
+          "description": "action=patch_node 时是否在写入热修覆盖层后立即重试失败节点",
+          "type": "boolean"
+        },
+        "routes": {
+          "default": [],
+          "description": "action=force_pass 且节点带条件出边时指定的路由标签列表",
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
         },
         "sop_run_id": {
           "description": "sop_start / sop_draft_run 返回的 sop_run_id",
@@ -10275,6 +10338,10 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
         "action": {
           "minLength": 1,
           "type": "string"
+        },
+        "detail": {
+          "additionalProperties": true,
+          "type": "object"
         },
         "run": {
           "additionalProperties": true,
