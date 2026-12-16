@@ -2,14 +2,14 @@
 
 [Friday AI](https://github.com/friday-ai-codes/friday-ai) 的 MCP（Model Context Protocol）server。把 Friday 的代码索引、Graph RAG、编码计划与 PR / MR 工具暴露给 Cursor / Claude Code / Codex 等 AI 编码助手。
 
-下文命令使用版本 `0.8.0`。发布前可在对应的父仓库递归检出后，进入 `mcp/` 运行 `pnpm install --frozen-lockfile && pnpm build`，用 `node dist/cli.js doctor` 检查本地构建。
+下文命令使用版本 `0.9.0`。发布前可在对应的父仓库递归检出后，进入 `mcp/` 运行 `pnpm install --frozen-lockfile && pnpm build`，用 `node dist/cli.js doctor` 检查本地构建。
 
 ## 配置（一条命令）
 
 在 Friday Web 控制台「个人资料 → 访问令牌」创建 PAT（明文只显示一次），然后：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.8.0 setup
+npx -y @friday-ai-codes/mcp@0.9.0 setup
 ```
 
 交互式中文向导一条龙：凭证问答 → 自动注册进本机 agent → 连通性测速（延迟 ms 高亮）→ 能力演示（随机介绍一个已索引仓库）。
@@ -17,12 +17,12 @@ npx -y @friday-ai-codes/mcp@0.8.0 setup
 脚本 / CI 场景用命令式 `init`：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.8.0 init --base-url https://friday.example.com --token <你的访问令牌>
+npx -y @friday-ai-codes/mcp@0.9.0 init --base-url https://friday.example.com --token <你的访问令牌>
 ```
 
 配置写入 `~/.friday/config.json`（权限 0600）。也可以用环境变量 `FRIDAY_BASE_URL` / `FRIDAY_ACCESS_TOKEN` 覆盖。
 
-运行 `npx -y @friday-ai-codes/mcp@0.8.0 doctor` 可查看客户端和服务端版本、契约版本及清单 SHA-256。
+运行 `npx -y @friday-ai-codes/mcp@0.9.0 doctor` 可查看客户端和服务端版本、契约版本及清单 SHA-256。
 `exact` 表示契约完全匹配，`additive` 表示服务端有兼容扩展，两者退出码均为 0。
 `incompatible` 会列出缺失或变更的工具并以非零状态退出。
 `unauthorized` 表示令牌被拒绝，`manifest_unavailable` 表示部署缺少清单接口，
@@ -33,11 +33,11 @@ npx -y @friday-ai-codes/mcp@0.8.0 init --base-url https://friday.example.com --t
 一条命令，自动探测已安装的 agent 并幂等注册：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.8.0 register
+npx -y @friday-ai-codes/mcp@0.9.0 register
 ```
 
 - Cursor：写入 `~/.cursor/mcp.json`（`--project` 时写 `./.cursor/mcp.json`）
-- Claude Code：执行 `claude mcp add friday -- npx -y @friday-ai-codes/mcp@0.8.0 serve --toolsets recall,project`
+- Claude Code：执行 `claude mcp add friday -- npx -y @friday-ai-codes/mcp@0.9.0 serve --toolsets recall,project`
 - Codex：追加 `[mcp_servers.friday]` 到 `~/.codex/config.toml`
 
 只新增 `friday` 条目，不覆盖既有配置；已注册则跳过。用 `--agent cursor|claude-code|codex`（可重复）指定目标，`--all` 注册全部。
@@ -67,7 +67,7 @@ npx -y @friday-ai-codes/mcp@0.8.0 register
 - **单空间工作流 Agent 接口令牌（`kind="api"`）**：仅被服务端允许调用 `sop_*` 工具，请使用 `serve --toolsets sop`（或 `FRIDAY_MCP_TOOLSETS=sop`），精确暴露 21 个 SOP 工具；
 - **个人全局令牌（`kind="personal"`）**：SOP 开发可设 `serve --toolsets recall,project,sop`，全功能交付可设 `serve --toolsets all`（或 `FRIDAY_MCP_TOOLSETS=all`）。
 
-`register` 新注册时写入 `--toolsets recall,project`，不改动已有注册。调用没开启的工具会直接返回 `tool_not_enabled`，不访问服务端。在新版 npm 包发布前（当前 npm 已发布版本为 `0.8.0`，尚未包含新增的 12 个可编程 SOP 工具与 `sop` 工具集），请在本地仓库 `mcp/` 目录运行 `pnpm install --frozen-lockfile && pnpm build`，并将 MCP Server 启动命令指向 `node /path/to/friday-ai/mcp/dist/cli.js serve --toolsets sop`（或使用 `npm pack` 生成的本地 tarball）。
+`register` 新注册时写入 `--toolsets recall,project`，不改动已有注册。调用没开启的工具会直接返回 `tool_not_enabled`，不访问服务端。内网离线环境无法访问 npm 时，可在本地仓库 `mcp/` 目录运行 `pnpm install --frozen-lockfile && pnpm build`，并将 MCP Server 启动命令指向 `node /path/to/friday-ai/mcp/dist/cli.js serve --toolsets sop`。
 
 要用 `friday-sop` 技能，请开启 `--toolsets sop`（或 `recall,project,sop`）；要用 `friday-code` / `friday-feishu` / `friday-solution` 等交付技能，把注册里的参数改成 `--toolsets all`。
 
@@ -75,7 +75,7 @@ npx -y @friday-ai-codes/mcp@0.8.0 register
 
 每个工具都带 MCP 标准 `annotations`（中文 `title` 按「阶段 · 动作」分组 + `readOnlyHint` / `idempotentHint` / `openWorldHint` 行为提示）。
 
-配合 [Friday AI skills](https://github.com/friday-ai-codes/skills) 使用效果最佳。默认安装核心包（`friday` / `friday-dev` / `friday-memory` / `friday-recall` 和 `friday-research` 子代理），交付类技能用 `--pack delivery` 追加：
+配合 [Friday AI skills](https://github.com/friday-ai-codes/skills) 使用效果最佳。默认安装核心包（`friday` / `friday-dev` / `friday-memory` / `friday-recall` 和 `friday-research` 子代理），可编程工作流技能用 `--pack sop` 追加，交付类技能用 `--pack delivery` 追加：
 
 ```bash
 npx @friday-ai-codes/skills
