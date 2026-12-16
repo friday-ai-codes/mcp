@@ -54,17 +54,22 @@ npx -y @friday-ai-codes/mcp@0.8.0 register
 
 ## 工具集
 
-74 个工具对应 Friday `/api/mcp/tools/*` 端点，按用途分成三组，启动时只暴露开启的组：
+95 个工具对应 Friday `/api/mcp/tools/*` 端点，按用途分成四组，启动时只暴露开启的组：
 
 | 工具集 | 内容 | 默认 |
 | --- | --- | --- |
 | `recall` 代码召回 | `find_code`（一句话找代码：选仓 + 精确 / 语义检索 + 排序）、`describe_api`（接口路径 → 后端仓、路由、实现、请求 / 响应字段）、`expand_code_context`（某段代码的调用方 / 被调用方 / 类型）、`route_repositories`、`get_repository`、`list_repository_files`、`get_repository_file`、`grep_repository`、`search_rag_chunks` | 开 |
 | `project` 项目上下文 | 按分支召回项目（`lookup_project_by_branch`）、项目文档与记忆、交付知识图谱、学习案例、会话知识、代码图谱分析（`graph_query` / `impact_analysis` / `trace_call_path` 等） | 开 |
-| `delivery` 交付执行 | 分析与编码计划、容器化执行、MR、飞书工作项、技术蓝图全流程 | 关 |
+| `sop` 可编程工作流 | 21 个 `sop_*` 工具：节点契约与空间资产发现、草稿编排与局部合并、静态校验与启动前体检、隔离草稿试运行（`sop_draft_run`）、运行日志/事件/脱敏产物与控制、显式授权发布与触发器管理 | 关 |
+| `delivery` 交付执行 | 分析与编码计划、容器化执行、MR、飞书工作项、技术蓝图全流程（向后兼容自动包含 `sop`） | 关 |
 
-选择方式：`serve --toolsets recall,project,delivery`（或 `all`），也可以设环境变量 `FRIDAY_MCP_TOOLSETS`。`register` 新注册时写入 `--toolsets recall,project`，不改动已有注册。调用没开启的工具会直接返回 `tool_not_enabled`，不访问服务端。
+选择方式：
+- **单空间工作流 Agent 接口令牌（`kind="api"`）**：仅被服务端允许调用 `sop_*` 工具，请使用 `serve --toolsets sop`（或 `FRIDAY_MCP_TOOLSETS=sop`），精确暴露 21 个 SOP 工具；
+- **个人全局令牌（`kind="personal"`）**：SOP 开发可设 `serve --toolsets recall,project,sop`，全功能交付可设 `serve --toolsets all`（或 `FRIDAY_MCP_TOOLSETS=all`）。
 
-要用 `friday-code` / `friday-feishu` / `friday-solution` 等交付技能，把注册里的参数改成 `--toolsets all`。
+`register` 新注册时写入 `--toolsets recall,project`，不改动已有注册。调用没开启的工具会直接返回 `tool_not_enabled`，不访问服务端。在新版 npm 包发布前（当前 npm 已发布版本为 `0.8.0`，尚未包含新增的 12 个可编程 SOP 工具与 `sop` 工具集），请在本地仓库 `mcp/` 目录运行 `pnpm install --frozen-lockfile && pnpm build`，并将 MCP Server 启动命令指向 `node /path/to/friday-ai/mcp/dist/cli.js serve --toolsets sop`（或使用 `npm pack` 生成的本地 tarball）。
+
+要用 `friday-sop` 技能，请开启 `--toolsets sop`（或 `recall,project,sop`）；要用 `friday-code` / `friday-feishu` / `friday-solution` 等交付技能，把注册里的参数改成 `--toolsets all`。
 
 `find_code` 会自动带上当前仓：MCP 从启动目录的 `git remote get-url origin` 推出项目路径（也可用 `FRIDAY_REPOSITORY` 指定），`doctor` 会显示 `current_repository` 和已开启的工具集。
 

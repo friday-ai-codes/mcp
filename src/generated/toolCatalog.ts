@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "7a2d7ea414a89919b1501e4d67d7280c4fd4fc979be9b9a1904350f46de7fa37"
+export const CLIENT_MANIFEST_HASH = "ed463ef8bc9798cc5898a805bd0ea559d03e35a7dc833a96a51cc4905a5b2a5a"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -9813,6 +9813,203 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   },
   {
     "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 运行产物列表与脱敏读取"
+    },
+    "description": "列出运行产出的结构化产物清单，或指定 artifact_id 按行分页（offset_lines / limit_lines / max_chars）读取经跨块安全脱敏后的文本/JSON/Markdown 产物内容。",
+    "endpoint": "/api/mcp/tools/sop_artifacts/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "artifact_id": {
+          "description": "指定产物 ID 时读取该产物的脱敏文本分页内容；省略时列出运行产物清单。",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attempt": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "child_run_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit_lines": {
+          "default": 200,
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_chars": {
+          "default": 32000,
+          "maximum": 200000,
+          "minimum": 256,
+          "type": "integer"
+        },
+        "node_key": {
+          "default": "",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "offset_lines": {
+          "default": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sop_run_id": {
+          "description": "sop_start / sop_draft_run 返回的 sop_run_id",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_artifacts",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "artifact": {
+          "additionalProperties": true,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "artifacts": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-artifacts"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 空间可引用资产目录"
+    },
+    "description": "读取指定空间内可供工作流引用的资产目录：智能体角色（role key）、技能（skill key）、沙箱镜像名称、已配置的密钥与变量名称（仅返回名字，绝不返回凭据值）以及代码仓标识。使用单空间接口令牌时 space_id 可省。",
+    "endpoint": "/api/mcp/tools/sop_assets/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "space_id": {
+          "description": "空间 ID；使用单空间接口令牌时可省。",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "sop_assets",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "images": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "repositories": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "roles": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "secret_names": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "skills": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "space_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "variable_names": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "space_id",
+        "roles",
+        "skills",
+        "images",
+        "secret_names",
+        "variable_names",
+        "repositories",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-assets"
+  },
+  {
+    "annotations": {
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false,
@@ -9825,7 +10022,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "additionalProperties": true,
       "properties": {
         "sop_run_id": {
-          "description": "sop_start 返回的 sop_run_id",
+          "description": "sop_start / sop_draft_run 返回的 sop_run_id",
           "format": "uuid",
           "type": "string"
         }
@@ -9871,13 +10068,261 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true,
-      "title": "SOP · 可启动的流程"
+      "title": "SOP · 平台节点契约与内置步骤目录"
     },
-    "description": "列出空间里已发布、可启动的 SOP 及每条要哪些运行输入（name / required / default）。用接口令牌时空间取令牌所在空间；先调它再用 sop_start 启动。",
+    "description": "读取工作流（SOP）平台的权威节点契约（7 类节点字段、类型与默认值）、已注册内置步骤（key、版本与参数 JSON Schema）、标准模板清单与服务端编排策略（如禁用模型 denylist、$FRIDAY_RESULT_FILE 约定）。编写或修改任何工作流前先调本工具了解平台契约。",
+    "endpoint": "/api/mcp/tools/sop_catalog/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {},
+      "required": [],
+      "type": "object"
+    },
+    "name": "sop_catalog",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "builtins": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "node_contract": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "node_types": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "policies": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "templates": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_types",
+        "node_contract",
+        "builtins",
+        "templates",
+        "policies",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-catalog"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 克隆工作流为新草稿"
+    },
+    "description": "将现有工作流的当前草稿或指定已发布修订（revision）克隆为同空间下的新工作流草稿（需 author 权限与空间成员身份）；原流程的自带密钥只复制引用名不复制密钥值。",
+    "endpoint": "/api/mcp/tools/sop_clone/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definition_id": {
+          "description": "源 SOP 定义 ID（UUID）或标识 key",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "key": {
+          "description": "新工作流的唯一标识 key",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "description": "新工作流显示名称",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "revision": {
+          "description": "要克隆的修订号；省略则克隆当前草稿。",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "space_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "definition_id",
+        "key",
+        "name"
+      ],
+      "type": "object"
+    },
+    "name": "sop_clone",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definition_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "draft_version": {
+          "type": "integer"
+        },
+        "key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "definition_id",
+        "key",
+        "name",
+        "draft_version",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-clone"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 运行暂停恢复与节点重跑"
+    },
+    "description": "对运行或失败节点执行恢复控制：action 支持 pause（暂停）/ resume（继续）/ refresh（将等待或失败运行刷新到最新修订快照）/ retry_node（重试失败节点）/ rerun_from（从指定节点重跑并可带 note 补充修复指示）。正式运行需 execute 权限，草稿试运行需 debug 或 execute 权限。",
+    "endpoint": "/api/mcp/tools/sop_control/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "action": {
+          "description": "运行与节点恢复动作：pause / resume / refresh（刷新停滞运行快照）/ retry_node / rerun_from",
+          "enum": [
+            "pause",
+            "resume",
+            "refresh",
+            "retry_node",
+            "rerun_from"
+          ],
+          "type": "string"
+        },
+        "node_key": {
+          "default": "",
+          "description": "action 为 retry_node 或 rerun_from 时必填的目标节点 key",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "description": "action=rerun_from 时的补充修复指示（注入智能体提示词与 FRIDAY_RERUN_NOTE）",
+          "maxLength": 4000,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "description": "sop_start / sop_draft_run 返回的 sop_run_id",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "action"
+      ],
+      "type": "object"
+    },
+    "name": "sop_control",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "action": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "run": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "accepted",
+        "action",
+        "status",
+        "run",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-control"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 流程清单"
+    },
+    "description": "列出空间里的 SOP 工作流及每条声明的启动输入（name / required / default）；默认只列已发布流程，传 include_drafts=true 可一并列出尚未发布的草稿（含 draft_version 与 has_unpublished_changes）。用接口令牌时空间取令牌所在空间。",
     "endpoint": "/api/mcp/tools/sop_definitions/",
     "inputSchema": {
       "additionalProperties": true,
       "properties": {
+        "include_drafts": {
+          "default": false,
+          "description": "是否一并列出尚未发布修订的草稿工作流（编排与试运行前可设为 true）。",
+          "type": "boolean"
+        },
         "query": {
           "default": "",
           "description": "按名称或标识过滤",
@@ -9930,6 +10375,168 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 启动草稿隔离试运行"
+    },
+    "description": "无需正式发布即可启动一次隔离的草稿试运行（需 debug 权限）：冻结当前或指定 draft_version 的草稿快照在真实解释器与容器沙箱中执行，不影响已发布修订与生产触发器；自动开启七维外部副作用隔离（不读取空间/项目长期密钥、不写 Git 推送凭据、禁 sop_push、friday.publish 本地 dry_run、跳过飞书/项目回写、强制容器禁宿主机 worker）。支持 only_nodes / start_from_node 单节点或子图试跑，并可通过 seed_from_run_id 或 mock_artifacts 注入上游种子产物。",
+    "endpoint": "/api/mcp/tools/sop_draft_run/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definition_id": {
+          "description": "SOP 定义 ID（UUID）或标识 key；无需正式发布即可冻结当前草稿发起隔离试运行。",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "draft_version": {
+          "description": "乐观核对要试跑的草稿版本号（失配返回 409 stale_draft）；省略时试跑当前最新草稿。",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "idempotency_key": {
+          "default": "",
+          "description": "幂等键：同一个键重复调用只起一次试运行",
+          "maxLength": 150,
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "试运行输入参数（按草稿声明的 inputs 校验并补默认值）",
+          "type": "object"
+        },
+        "mock_artifacts": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "注入模拟上游产物：{产物名: 文本内容 或 {content, media_type?, path?}}，校验相对路径防越界。",
+          "type": "object"
+        },
+        "only_nodes": {
+          "default": [],
+          "description": "单节点或指定节点集合试跑：只执行列出的节点 key，其余节点自动标为 skipped（不能与 start_from_node 同传）。",
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "project_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repositories": {
+          "default": [],
+          "description": "[{repository_key, branch?, disposition?, base_commit?, writable?}]（草稿试运行不写远端推送凭据）",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "仅本次试运行生效的一次性临时密钥（草稿试运行自动隔离空间/项目长期密钥，不进日志与留痕）",
+          "type": "object"
+        },
+        "seed_from_run_id": {
+          "description": "从同空间已有运行只读拷贝已登记的 SopArtifact 产物作为上游种子（绝不拷贝 .git/config 或原始工作区）。",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "space_id": {
+          "description": "按标识 key 启动且不是单空间接口令牌时必填",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start_from_node": {
+          "default": "",
+          "description": "子图试跑：从该节点及其下游子图开始执行，上游节点自动标为 skipped。",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "variables": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "本次试运行的普通变量覆盖",
+          "type": "object"
+        }
+      },
+      "required": [
+        "definition_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_draft_run",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "created": {
+          "type": "boolean"
+        },
+        "draft_version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "is_draft_run": {
+          "type": "boolean"
+        },
+        "preflight": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sop_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "sop_run_id",
+        "created",
+        "status",
+        "is_draft_run",
+        "draft_version",
+        "run",
+        "preflight",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-draft-run"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
       "readOnlyHint": true,
       "title": "SOP · 运行事件"
     },
@@ -9951,7 +10558,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "type": "integer"
         },
         "sop_run_id": {
-          "description": "sop_start 返回的 sop_run_id",
+          "description": "sop_start / sop_draft_run 返回的 sop_run_id",
           "format": "uuid",
           "type": "string"
         }
@@ -10000,9 +10607,95 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true,
+      "title": "SOP · 读取工作流拓扑与节点源码"
+    },
+    "description": "读取单条工作流定义（source=draft|latest|revision，默认 draft），返回 draft_version、content_hash 与图结构。默认截断长脚本与长提示词以节省上下文；需要完整源码时传 include_code=true 或用 node_keys=['step_a'] 定向读取指定节点。",
+    "endpoint": "/api/mcp/tools/sop_get/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definition_id": {
+          "description": "SOP 定义 ID（UUID）或标识 key。",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "include_code": {
+          "default": false,
+          "description": "为 false 时自动截断长脚本与长提示词以节省上下文；需要全图完整源码时设为 true。",
+          "type": "boolean"
+        },
+        "node_keys": {
+          "default": [],
+          "description": "仅返回指定节点（并自动包含这些节点的完整脚本/提示词源码）。",
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source": {
+          "default": "draft",
+          "description": "读取来源：draft（当前草稿，默认）/ latest（最新发布修订）/ revision（指定修订号）",
+          "enum": [
+            "draft",
+            "latest",
+            "revision"
+          ],
+          "type": "string"
+        },
+        "space_id": {
+          "description": "按标识 key 查询且不是单空间接口令牌时必填",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "definition_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_get",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definition": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "definition",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-get"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
       "title": "SOP · 节点与会话日志"
     },
-    "description": "读节点日志（脚本输出、执行器日志），给 session_id 读智能体会话日志；节点还在跑也能读。不带 cursor 返回最后一页；追新行时把上次返回的 after 作为 cursor 传入。日志里的密钥已打码。",
+    "description": "读节点日志（脚本输出、执行器日志），传 list_sessions=true 一并列出该节点下的智能体会话列表，给 session_id 读具体会话日志，传 grep 按关键词过滤；节点还在跑也能读。不带 cursor 返回最后一页；追新行时把上次返回的 after 作为 cursor 传入。日志里的密钥已打码。",
     "endpoint": "/api/mcp/tools/sop_logs/",
     "inputSchema": {
       "additionalProperties": true,
@@ -10027,6 +10720,12 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "description": "追新行时传上次的 after",
           "type": "string"
         },
+        "grep": {
+          "default": "",
+          "description": "按子串（不区分大小写）过滤脱敏后的日志行。",
+          "maxLength": 200,
+          "type": "string"
+        },
         "item": {
           "default": "",
           "description": "按列表扇出的项键",
@@ -10037,6 +10736,11 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "maximum": 1000,
           "minimum": 1,
           "type": "integer"
+        },
+        "list_sessions": {
+          "default": false,
+          "description": "为 true 时一并返回该节点本次执行下的全部智能体会话清单（含 session_id 与改动文件）。",
+          "type": "boolean"
         },
         "node_key": {
           "maxLength": 64,
@@ -10053,7 +10757,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "type": "string"
         },
         "sop_run_id": {
-          "description": "sop_start 返回的 sop_run_id",
+          "description": "sop_start / sop_draft_run 返回的 sop_run_id",
           "format": "uuid",
           "type": "string"
         }
@@ -10069,7 +10773,6 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "additionalProperties": true,
       "properties": {
         "after": {
-          "minLength": 1,
           "type": "string"
         },
         "exists": {
@@ -10092,6 +10795,13 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
         "run_id": {
           "minLength": 1,
           "type": "string"
+        },
+        "sessions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
         },
         "sop_run_id": {
           "minLength": 1,
@@ -10117,19 +10827,99 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   },
   {
     "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 正式发布新修订"
+    },
+    "description": "将已通过校验的草稿正式发布为不可变新修订（需显式授予 publish 权限且为空间成员）。必须携带 sop_validate 返回的 draft_version 与 expected_content_hash 以防止盲发并发变更的草稿；版本或哈希失配返回 409 stale_draft，破坏上游引用方打回路径返回 409 publish_breaks_referrers。",
+    "endpoint": "/api/mcp/tools/sop_publish/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definition_id": {
+          "description": "SOP 定义 ID 或标识 key",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "draft_version": {
+          "description": "当前已确认的草稿版本号（取自 sop_validate / sop_get）",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_content_hash": {
+          "description": "当前草稿规范化内容哈希（取自 sop_validate 的 content_hash），与实际不一致时 409 stale_draft 拒绝盲发。",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "space_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "definition_id",
+        "draft_version",
+        "expected_content_hash"
+      ],
+      "type": "object"
+    },
+    "name": "sop_publish",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "created": {
+          "type": "boolean"
+        },
+        "definition_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "revision": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "definition_id",
+        "key",
+        "created",
+        "revision",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-publish"
+  },
+  {
+    "annotations": {
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": false,
       "title": "SOP · 推送运行分支"
     },
-    "description": "把运行工作区里各仓运行分支上已有的提交推到远端，逐仓返回结果（pushed / up_to_date / failed / skipped）；只推已提交的内容、不替人提交、不改运行状态。运行在任何非终态都可以调，已结束返回 409 push_refused。",
+    "description": "把正式运行工作区里各仓运行分支上已有的提交推到远端（需 push 权限），逐仓返回结果（pushed / up_to_date / failed / skipped）；只推已提交的内容、不替人提交、不改运行状态。草稿试运行或已结束运行返回 409 push_refused。",
     "endpoint": "/api/mcp/tools/sop_push/",
     "inputSchema": {
       "additionalProperties": true,
       "properties": {
         "sop_run_id": {
-          "description": "sop_start 返回的 sop_run_id",
+          "description": "sop_start / sop_draft_run 返回的 sop_run_id",
           "format": "uuid",
           "type": "string"
         }
@@ -10181,7 +10971,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": false,
       "title": "SOP · 回应人工任务"
     },
-    "description": "回应运行里的人工任务（审批、提问、表单、密钥）：task_id 取自 sop_wait / sop_status 的 human_tasks，response 按任务的 response_schema 填，如 {\"choice\": \"approve\"}、{\"text\": \"…\"}、{\"values\": {…}}。只有任务处理人（或空间管理员）能回应；必须先把问题呈现给用户并拿到真实答复再调。已被回应返回 409 already_answered。",
+    "description": "回应运行里的人工任务（审批、提问、表单、单次运行临时密钥）：task_id 取自 sop_wait / sop_status 的 human_tasks，response 按任务的 response_schema 填，如 {\"choice\": \"approve\"}、{\"text\": \"…\"}、{\"values\": {…}}。访问令牌回应密钥任务仅允许 layer=run（禁止写入长期密钥库），发布确认与中途加仓需同时具备 approve + push 权限。",
     "endpoint": "/api/mcp/tools/sop_respond/",
     "inputSchema": {
       "additionalProperties": true,
@@ -10229,10 +11019,302 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false,
-      "readOnlyHint": false,
-      "title": "SOP · 启动运行"
+      "readOnlyHint": true,
+      "title": "SOP · 运行历史列表"
     },
-    "description": "启动一次 SOP 运行：definition_id 可填定义 ID 或标识 key，inputs 按 sop_definitions 给出的输入填；带 idempotency_key 时重复调用只起一个运行（created=false 返回已有运行）。返回 sop_run_id，之后用 sop_wait 等它需要人或结束。preflight 列出启动前查不到的变量 / 密钥名（只提醒、不阻断）。",
+    "description": "列出空间内的工作流顶层运行记录（可按 definition_id、status、include_draft_runs 过滤），返回每条运行的状态、版本或草稿试运行标记与起止耗时。",
+    "endpoint": "/api/mcp/tools/sop_runs/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "definition_id": {
+          "default": "",
+          "description": "按定义 ID 或标识 key 过滤",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "include_draft_runs": {
+          "default": true,
+          "description": "是否包含草稿试运行记录（默认 true）",
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "space_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "default": "",
+          "description": "按运行状态过滤",
+          "maxLength": 32,
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "sop_runs",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "runs": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "space_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "runs",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-runs"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 新建或保存工作流草稿"
+    },
+    "description": "新建工作流草稿（省略 definition_id，填 key 与 name）或按乐观锁 draft_version 更新已有草稿（需 author 权限）。既支持整图替换（content），也支持按 node.key 局部增改删（upsert_nodes / remove_nodes / edges，未触碰的节点字段如 config.runIn 或顶层 params 自动保留）。传 dry_run=true 可只校验并查看结构化 Diff 与四态 readiness 而不落库；版本冲突返回 409 stale_draft。",
+    "endpoint": "/api/mcp/tools/sop_save_draft/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "allow_issues": {
+          "default": true,
+          "description": "允许在存在非结构性告警/待补齐引用时先存草稿（默认 true；为 false 时要求零违规）。",
+          "type": "boolean"
+        },
+        "content": {
+          "additionalProperties": true,
+          "description": "整图替换模式：完整 SOP content（含 nodes / edges 等）。与 upsert_nodes 二选一或作为基底。",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "definition_id": {
+          "default": "",
+          "description": "已有 SOP 定义 ID 或标识 key；省略则新建工作流草稿（此时须填 key 与 name）。",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "description": {
+          "default": null,
+          "maxLength": 2000,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "draft_version": {
+          "description": "更新已有草稿时必填的乐观锁版本号（取自 sop_get / 上次 sop_save_draft）。",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dry_run": {
+          "default": false,
+          "description": "为 true 时仅执行合并校验并返回结构化 Diff 与四态 readiness，不写数据库。",
+          "type": "boolean"
+        },
+        "edges": {
+          "description": "显式替换连线列表 [{from, to, condition?, default?, label?}]；不传则保留现有连线。",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "environments": {
+          "additionalProperties": true,
+          "description": "顶层具名运行环境声明 {envName: {image, env?, resources?}}",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "inputs": {
+          "description": "顶层启动输入声明 [{name, description?, required?, default?, type?}]",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "key": {
+          "default": "",
+          "description": "新建时的唯一标识 key",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "llm": {
+          "additionalProperties": true,
+          "description": "顶层默认模型凭据选择 {providerCredentialId?, model?}",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "name": {
+          "default": "",
+          "description": "新建或改名时的显示名",
+          "maxLength": 200,
+          "type": "string"
+        },
+        "remove_nodes": {
+          "default": [],
+          "description": "按 node.key 删除节点（若未显式传 edges，将自动清理指向被删节点的连线与 rejectTo）。",
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requires": {
+          "additionalProperties": true,
+          "description": "顶层依赖声明 {secrets?: [...], variables?: [...]}",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "space_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upsert_nodes": {
+          "default": [],
+          "description": "按 node.key 局部新增或合并节点（未触碰的节点字段如 config.runIn 或顶层 params 自动保留）。",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "sop_save_draft",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "content_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created": {
+          "type": "boolean"
+        },
+        "definition_id": {
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "diff": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "draft_version": {
+          "type": "integer"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "issues": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "readiness": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "valid": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "definition_id",
+        "key",
+        "name",
+        "created",
+        "dry_run",
+        "draft_version",
+        "content_hash",
+        "valid",
+        "issues",
+        "diff",
+        "readiness",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-save-draft"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 启动正式运行"
+    },
+    "description": "启动一次正式已发布的 SOP 运行（需 execute 权限）：definition_id 可填定义 ID 或标识 key，inputs 按 sop_definitions 给出的输入填；带 idempotency_key 时重复调用只起一个运行（created=false 返回已有运行）。返回 sop_run_id，之后用 sop_wait 等它需要人或结束。",
     "endpoint": "/api/mcp/tools/sop_start/",
     "inputSchema": {
       "additionalProperties": true,
@@ -10350,14 +11432,30 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "SOP · 运行状态"
     },
-    "description": "读运行的当前状态：运行摘要、每个节点各次执行（状态、结果、摘要、报错）、子运行、仓库清单，以及还开着的人工待办。",
+    "description": "读运行的当前状态：运行摘要、每个节点各次执行（状态、结果、摘要、报错）、子运行、仓库清单与待办；支持 view='digest' 输出紧凑摘要，传 include_log_tail=20 可直接附带失败节点末尾脱敏日志。",
     "endpoint": "/api/mcp/tools/sop_status/",
     "inputSchema": {
       "additionalProperties": true,
       "properties": {
+        "include_log_tail": {
+          "default": 0,
+          "description": "大于 0 时自动附带当前失败节点的末尾 N 行脱敏日志，省去额外调用 sop_logs。",
+          "maximum": 50,
+          "minimum": 0,
+          "type": "integer"
+        },
         "sop_run_id": {
-          "description": "sop_start 返回的 sop_run_id",
+          "description": "sop_start / sop_draft_run 返回的 sop_run_id",
           "format": "uuid",
+          "type": "string"
+        },
+        "view": {
+          "default": "full",
+          "description": "full 返回完整运行树；digest 额外返回紧凑的失败/运行中节点摘要以节省上下文。",
+          "enum": [
+            "full",
+            "digest"
+          ],
           "type": "string"
         }
       },
@@ -10370,6 +11468,13 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
     "outputSchema": {
       "additionalProperties": true,
       "properties": {
+        "digest": {
+          "additionalProperties": true,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "human_tasks": {
           "items": {
             "additionalProperties": true,
@@ -10407,6 +11512,261 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   },
   {
     "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "SOP · 查询与管理自动触发器"
+    },
+    "description": "查询或管理空间自动触发器规则（飞书工作项 / Webhook / Cron 定时计划）：action=list 仅需 read 权限；create / update / enable / disable / delete 必须同时具备令牌 manage_triggers 权限与空间管理员身份。",
+    "endpoint": "/api/mcp/tools/sop_triggers/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "action": {
+          "default": "list",
+          "description": "list 仅需 read 权限；其余写操作需令牌具备 manage_triggers 权限且所有者为空间管理员。",
+          "enum": [
+            "list",
+            "create",
+            "update",
+            "enable",
+            "disable",
+            "delete"
+          ],
+          "type": "string"
+        },
+        "kind": {
+          "default": "",
+          "description": "action=list 时可选按 work_item / webhook / schedule 过滤",
+          "maxLength": 32,
+          "type": "string"
+        },
+        "revision": {
+          "description": "修改或删除规则时的乐观锁版本号",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rule": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "create / update 时的触发器规则配置对象",
+          "type": "object"
+        },
+        "rule_id": {
+          "description": "update / enable / disable / delete 时必填",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "space_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "sop_triggers",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "action": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rule": {
+          "additionalProperties": true,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "rules": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "space_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "space_id",
+        "action",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-triggers"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "SOP · 静态校验与启动前体检"
+    },
+    "description": "对工作流执行静态图结构校验、启动前依赖预检（target=draft|published，默认 draft，未发布过的新草稿也能完整体检）及与最新发布修订的结构化 Diff，返回 content_hash 与四态 readiness（draft_savable / static_valid / preflight_ready / verified_by_run）。",
+    "endpoint": "/api/mcp/tools/sop_validate/",
+    "inputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "content": {
+          "additionalProperties": true,
+          "description": "可选：直接传入未落库的候选草稿内容做校验",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "definition_id": {
+          "description": "SOP 定义 ID 或标识 key",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": true,
+          "default": {},
+          "type": "object"
+        },
+        "repositories": {
+          "default": [],
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "space_id": {
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target": {
+          "default": "draft",
+          "description": "校验目标：draft（当前草稿，默认，未发布也可完整体检）/ published（已发布修订）",
+          "enum": [
+            "draft",
+            "published"
+          ],
+          "type": "string"
+        },
+        "variables": {
+          "additionalProperties": true,
+          "default": {},
+          "type": "object"
+        }
+      },
+      "required": [
+        "definition_id"
+      ],
+      "type": "object"
+    },
+    "name": "sop_validate",
+    "outputSchema": {
+      "additionalProperties": true,
+      "properties": {
+        "content_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "definition_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "diff_vs_published": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "draft_version": {
+          "type": "integer"
+        },
+        "key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "latest_revision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "preflight": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "readiness": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "static_valid": {
+          "type": "boolean"
+        },
+        "target": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "violations": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "definition_id",
+        "key",
+        "target",
+        "draft_version",
+        "latest_revision",
+        "content_hash",
+        "static_valid",
+        "violations",
+        "preflight",
+        "readiness",
+        "diff_vs_published",
+        "run_id"
+      ],
+      "type": "object"
+    },
+    "route_name": "mcp-tool-sop-validate"
+  },
+  {
+    "annotations": {
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false,
@@ -10419,7 +11779,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "additionalProperties": true,
       "properties": {
         "sop_run_id": {
-          "description": "sop_start 返回的 sop_run_id",
+          "description": "sop_start / sop_draft_run 返回的 sop_run_id",
           "format": "uuid",
           "type": "string"
         },

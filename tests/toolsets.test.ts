@@ -25,23 +25,29 @@ const RECALL = [
 ]
 
 describe('toolsets', () => {
-  it('每个目录里的工具都归属一个工具集，召回集正好是 9 个且都在目录里', () => {
+  it('每个目录里的工具都归属一个工具集，召回集正好是 9 个且 sop 集正好是 21 个', () => {
     const recall = FRIDAY_TOOLS.filter(t => toolsetOf(t.name) === 'recall').map(t => t.name).sort()
     expect(recall).toEqual(RECALL)
-    expect(FRIDAY_TOOLS.every(t => ['recall', 'project', 'delivery'].includes(toolsetOf(t.name)))).toBe(true)
+    const sop = FRIDAY_TOOLS.filter(t => toolsetOf(t.name) === 'sop').map(t => t.name).sort()
+    expect(sop).toHaveLength(21)
+    expect(sop.every(name => name.startsWith('sop_'))).toBe(true)
+    expect(FRIDAY_TOOLS.every(t => ['recall', 'project', 'sop', 'delivery'].includes(toolsetOf(t.name)))).toBe(true)
   })
 
-  it('解析参数：默认 recall、all 全开、未知值忽略、argv 优先于环境变量', () => {
+  it('解析参数：默认 recall+project、sop 独立启用、delivery 向后兼容含 sop、all 全开、argv 优先于环境变量', () => {
     expect([...parseToolsets(undefined)]).toEqual(['recall', 'project'])
-    expect([...parseToolsets('all')].sort()).toEqual(['delivery', 'project', 'recall'])
+    expect([...parseToolsets('sop')]).toEqual(['sop'])
+    expect([...parseToolsets('delivery')].sort()).toEqual(['delivery', 'sop'])
+    expect([...parseToolsets('all')].sort()).toEqual(['delivery', 'project', 'recall', 'sop'])
     expect([...parseToolsets('recall, project, bogus')].sort()).toEqual(['project', 'recall'])
     expect([...parseToolsets('bogus')]).toEqual(['recall', 'project'])
-    expect([...toolsetsFromArgs(['--toolsets', 'delivery'], { FRIDAY_MCP_TOOLSETS: 'all' })]).toEqual(['delivery'])
+    expect([...toolsetsFromArgs(['--toolsets', 'sop'], { FRIDAY_MCP_TOOLSETS: 'all' })]).toEqual(['sop'])
+    expect([...toolsetsFromArgs(['--toolsets', 'delivery'], { FRIDAY_MCP_TOOLSETS: 'all' })].sort()).toEqual(['delivery', 'sop'])
     expect([...toolsetsFromArgs(['--toolsets=project'], {})]).toEqual(['project'])
-    expect([...toolsetsFromArgs([], { FRIDAY_MCP_TOOLSETS: 'all' })].length).toBe(3)
+    expect([...toolsetsFromArgs([], { FRIDAY_MCP_TOOLSETS: 'all' })].length).toBe(4)
   })
 
-  it('默认列出召回 + 项目上下文工具，不含交付类；all 列出全部', async () => {
+  it('默认列出召回 + 项目上下文工具；sop 仅列出 21 个 SOP 工具；delivery 兼容包含 sop；all 列出全部', async () => {
     const list = async (toolsets?: Set<any>) => {
       const [clientT, serverT] = InMemoryTransport.createLinkedPair()
       await createServer({ toolsets }).connect(serverT)
@@ -53,9 +59,18 @@ describe('toolsets', () => {
     }
     expect(await list(parseToolsets('recall'))).toEqual(RECALL)
     const defaults = await list(parseToolsets(undefined))
-    expect(defaults).toEqual(FRIDAY_TOOLS.filter(t => toolsetOf(t.name) !== 'delivery').map(t => t.name).sort())
+    expect(defaults).toEqual(FRIDAY_TOOLS.filter(t => ['recall', 'project'].includes(toolsetOf(t.name))).map(t => t.name).sort())
     expect(defaults).toContain('lookup_project_by_branch')
     expect(defaults).not.toContain('execute_coding_plan')
+    expect(defaults).not.toContain('sop_draft_run')
+    const sopOnly = await list(parseToolsets('sop'))
+    expect(sopOnly).toHaveLength(21)
+    expect(sopOnly).toContain('sop_catalog')
+    expect(sopOnly).toContain('sop_draft_run')
+    expect(sopOnly).not.toContain('execute_coding_plan')
+    const deliveryCompat = await list(parseToolsets('delivery'))
+    expect(deliveryCompat).toContain('sop_draft_run')
+    expect(deliveryCompat).toContain('execute_coding_plan')
     expect((await list(parseToolsets('all'))).length).toBe(FRIDAY_TOOLS.length)
   })
 

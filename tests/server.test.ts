@@ -130,10 +130,18 @@ describe('fRIDAY_TOOLS', () => {
     }
   })
 
-  it('定义了与服务端一致的 74 个工具', () => {
-    expect(FRIDAY_TOOLS).toHaveLength(74)
+  it('定义了与服务端一致的 95 个工具（含全部 21 个可编程 SOP 工具）', () => {
+    expect(FRIDAY_TOOLS).toHaveLength(95)
     const names = FRIDAY_TOOLS.map(t => t.name)
-    expect(new Set(names).size).toBe(74)
+    expect(new Set(names).size).toBe(95)
+    for (const sopTool of [
+      'sop_catalog', 'sop_assets', 'sop_definitions', 'sop_get', 'sop_save_draft',
+      'sop_clone', 'sop_validate', 'sop_draft_run', 'sop_publish', 'sop_triggers',
+      'sop_start', 'sop_runs', 'sop_status', 'sop_wait', 'sop_logs', 'sop_events',
+      'sop_artifacts', 'sop_respond', 'sop_push', 'sop_cancel', 'sop_control',
+    ]) {
+      expect(names).toContain(sopTool)
+    }
     // 蓝图定向重试、finding 处置与终审（expose-blueprint-review-and-handoff）
     for (const name of ['get_blueprint_repo_plan', 'get_blueprint_merge_artifacts', 'retry_blueprint_repo_plan',
       'retry_blueprint_merge', 'resolve_blueprint_finding', 'dismiss_blueprint_finding',

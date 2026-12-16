@@ -89,14 +89,14 @@ function expectEnvelope(result: Awaited<ReturnType<Client['callTool']>>, tool: s
 }
 
 describe('error envelope over a real SDK client', () => {
-  it('has 74 tools of which only 12 declare the sanitized error branch', () => {
-    expect(FRIDAY_TOOLS).toHaveLength(74)
+  it('has 95 tools of which only 12 declare the sanitized error branch', () => {
+    expect(FRIDAY_TOOLS).toHaveLength(95)
     expect(errorBranchTools).toHaveLength(12)
   })
 
   it('the pre-fix shape is rejected by the outputSchema of every tool without an error branch', () => {
     const rejected = FRIDAY_TOOLS.filter(tool => !validators.getValidator(tool.outputSchema)(OLD_SHAPE).valid)
-    expect(rejected).toHaveLength(62)
+    expect(rejected).toHaveLength(83)
     expect(rejected.map(tool => tool.name).some(name => errorBranchTools.includes(name))).toBe(false)
   })
 
@@ -121,7 +121,7 @@ describe('error envelope over a real SDK client', () => {
           failures.push(tool.name)
         }
       }
-      expect(failures).toHaveLength(62)
+      expect(failures).toHaveLength(83)
       shape = 'new'
       for (const tool of FRIDAY_TOOLS) {
         const result = await rawClient.callTool({ name: tool.name, arguments: ARGS })
