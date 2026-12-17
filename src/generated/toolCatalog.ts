@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "d20c665754b87debb7677c71761fb60e5a5e3a7120ab07a1c07d3b548f19ff4c"
+export const CLIENT_MANIFEST_HASH = "06516f6c8476100b5474a99b65a5bfa5441b950490639ef02f5b5d711a505b8f"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -10687,9 +10687,19 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "minLength": 1,
           "type": "string"
         },
+        "export_yaml": {
+          "default": false,
+          "description": "为 true 时一并在 definition.yaml_export 返回可读的 friday.ai/sop-v1 YAML 导出文本（绝不含密钥明文）。",
+          "type": "boolean"
+        },
         "include_code": {
           "default": false,
           "description": "为 false 时自动截断长脚本与长提示词以节省上下文；需要全图完整源码时设为 true。",
+          "type": "boolean"
+        },
+        "include_dependencies": {
+          "default": false,
+          "description": "export_yaml=true 时是否一并打包引用的子工作流与 AI 角色（生成单文件 WorkflowBundle）。",
           "type": "boolean"
         },
         "node_keys": {
@@ -11246,6 +11256,18 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "maxLength": 64,
           "type": "string"
         },
+        "labels": {
+          "description": "顶层工作流标签列表",
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "llm": {
           "additionalProperties": true,
           "description": "顶层默认模型凭据选择 {providerCredentialId?, model?}",
@@ -11258,6 +11280,16 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
           "default": "",
           "description": "新建或改名时的显示名",
           "maxLength": 200,
+          "type": "string"
+        },
+        "on_conflict": {
+          "default": "fail",
+          "description": "yaml_text 导入遇到空间内同名 key 时的策略：fail（409 拒绝）/ overwrite_draft（更新已有草稿）/ copy（另存副本并重写包内引用）。",
+          "enum": [
+            "fail",
+            "overwrite_draft",
+            "copy"
+          ],
           "type": "string"
         },
         "remove_nodes": {
@@ -11293,6 +11325,20 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
             "type": "object"
           },
           "type": "array"
+        },
+        "writeback": {
+          "additionalProperties": true,
+          "description": "顶层项目结项回写配置 {enabled?, reportArtifact?, memoryHeadings?}",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "yaml_text": {
+          "default": "",
+          "description": "可选：直接传入 friday.ai/sop-v1 YAML 文本（支持单 Workflow 或含子工作流与角色的 WorkflowBundle）导入为草稿。",
+          "maxLength": 2100000,
+          "type": "string"
         }
       },
       "required": [],
