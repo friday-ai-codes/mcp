@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "9f44f817c17c5b9e2e5ee5c0be2e52fd8bf333357af4b0ae963418efbb0b7946"
+export const CLIENT_MANIFEST_HASH = "b1fcf3cf9e011056f31eac23a3d30551c026a21e4361a384b4c85290fdb5a6a0"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -9586,7 +9586,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "分析 · GraphRAG 混合检索"
     },
-    "description": "在指定仓库做 Graph RAG 混合检索（语义 + 关键词 + 图谱扩散），返回相关代码块与关系边；related_code 附带顺着调用和引用关系找到的关联代码（被调用的实现、调用方页面等，带代码）。已经知道目标仓、想一次拿到成段代码和顺着调用链补上的关联代码时用，适合“从接口到数据层怎么走”这类流程题；只需要定位文件时先用 find_code。",
+    "description": "在指定仓库做 Graph RAG 混合检索（语义 + 关键词 + 图谱扩散），返回相关代码块与关系边；related_code 附带顺着调用和引用关系找到的关联代码（被调用的实现、调用方页面等，带代码）。已经知道目标仓、想一次拿到成段代码和顺着调用链补上的关联代码时用，适合“从接口到数据层怎么走”这类流程题；只需要定位文件时先用 find_code。retrieval_status：ok 为完整结果；partial 为部分仓库没查到（见 retrieval_failures）；degraded 为结果可用但没经过重排、按向量分排序（检索服务繁忙，retrieval_failures 含 kind=rerank_busy），可直接使用，需要更准的排序可稍后重试。embedding 服务繁忙时返回 503 并带 Retry-After 头，按头里的秒数等待后重试。",
     "endpoint": "/api/mcp/tools/search_rag_chunks/",
     "inputSchema": {
       "additionalProperties": true,
@@ -9674,6 +9674,10 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
             "null"
           ]
         },
+        "branch_view": {
+          "additionalProperties": true,
+          "type": "object"
+        },
         "query": {
           "type": "string"
         },
@@ -9706,7 +9710,8 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
         "retrieval_status": {
           "enum": [
             "ok",
-            "partial"
+            "partial",
+            "degraded"
           ],
           "type": "string"
         },
