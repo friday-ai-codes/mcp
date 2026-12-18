@@ -9,7 +9,7 @@
 在 Friday Web 控制台「个人资料 → 访问令牌」创建 PAT（明文只显示一次），然后：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.9.2 setup
+npx -y @friday-ai-codes/mcp@0.9.3 setup
 ```
 
 交互式中文向导一条龙：凭证问答 → 自动注册进本机 agent → 连通性测速（延迟 ms 高亮）→ 能力演示（随机介绍一个已索引仓库）。
@@ -17,12 +17,12 @@ npx -y @friday-ai-codes/mcp@0.9.2 setup
 脚本 / CI 场景用命令式 `init`：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.9.2 init --base-url https://friday.example.com --token <你的访问令牌>
+npx -y @friday-ai-codes/mcp@0.9.3 init --base-url https://friday.example.com --token <你的访问令牌>
 ```
 
 配置写入 `~/.friday/config.json`（权限 0600）。也可以用环境变量 `FRIDAY_BASE_URL` / `FRIDAY_ACCESS_TOKEN` 覆盖。
 
-运行 `npx -y @friday-ai-codes/mcp@0.9.2 doctor` 可查看客户端和服务端版本、契约版本及清单 SHA-256。
+运行 `npx -y @friday-ai-codes/mcp@0.9.3 doctor` 可查看客户端和服务端版本、契约版本及清单 SHA-256。
 `exact` 表示契约完全匹配，`additive` 表示服务端有兼容扩展，两者退出码均为 0。
 `incompatible` 会列出缺失或变更的工具并以非零状态退出。
 `unauthorized` 表示令牌被拒绝，`manifest_unavailable` 表示部署缺少清单接口，
@@ -33,11 +33,11 @@ npx -y @friday-ai-codes/mcp@0.9.2 init --base-url https://friday.example.com --t
 一条命令，自动探测已安装的 agent 并幂等注册：
 
 ```bash
-npx -y @friday-ai-codes/mcp@0.9.2 register
+npx -y @friday-ai-codes/mcp@0.9.3 register
 ```
 
 - Cursor：写入 `~/.cursor/mcp.json`（`--project` 时写 `./.cursor/mcp.json`）
-- Claude Code：执行 `claude mcp add friday -- npx -y @friday-ai-codes/mcp@0.9.2 serve --toolsets recall,project`
+- Claude Code：执行 `claude mcp add friday -- npx -y @friday-ai-codes/mcp@0.9.3 serve --toolsets recall,project`
 - Codex：追加 `[mcp_servers.friday]` 到 `~/.codex/config.toml`
 
 只新增 `friday` 条目，不覆盖既有配置；已注册则跳过。用 `--agent cursor|claude-code|codex`（可重复）指定目标，`--all` 注册全部。

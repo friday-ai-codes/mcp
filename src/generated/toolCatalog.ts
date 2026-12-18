@@ -28,7 +28,7 @@ export interface BlueprintOperationReceipt {
 }
 
 export const CLIENT_CONTRACT_VERSION = "mcp-tools/v1"
-export const CLIENT_MANIFEST_HASH = "06516f6c8476100b5474a99b65a5bfa5441b950490639ef02f5b5d711a505b8f"
+export const CLIENT_MANIFEST_HASH = "9f44f817c17c5b9e2e5ee5c0be2e52fd8bf333357af4b0ae963418efbb0b7946"
 export const FRIDAY_TOOLS: FridayToolDefinition[] = [
   {
     "annotations": {
@@ -1719,7 +1719,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "接口 · 契约与实现"
     },
-    "description": "给一个 HTTP 接口路径（可带方法），一次返回：后端仓、路由注册位置、处理函数和实现函数的位置与签名、请求和响应结构的字段（Kratos 接口读 proto message）。写页面要知道接口传什么、回什么、后端在哪时首选它，不必先选仓再 grep。接口表里没有这条路由时按「路径首段 = 服务名」给出后端仓并标 route_unresolved；多个仓都有同名路径时列出 candidates（status=ambiguous）。只读，不触发 clone / fetch。",
+    "description": "问题里有 HTTP 接口路径时，第一步就用它。给一个 HTTP 接口路径（可带方法），一次返回：后端仓、路由注册位置、处理函数和实现函数的位置与签名、请求和响应结构的字段（Kratos 接口读 proto message）。写页面要知道接口传什么、回什么、后端在哪时首选它，不必先选仓再 grep。接口表里没有这条路由时按「路径首段 = 服务名」给出后端仓并标 route_unresolved；多个仓都有同名路径时列出 candidates（status=ambiguous）。只读，不触发 clone / fetch。",
     "endpoint": "/api/mcp/tools/describe_api/",
     "inputSchema": {
       "additionalProperties": true,
@@ -2348,7 +2348,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "代码图谱 · 相关代码展开"
     },
-    "description": "读到一段代码后，查它相关的代码：给仓库 + 文件 + 行号（或符号名），返回所在定义、它调用的函数（接口方法会展开到具体实现）、调用它的地方、它用到的类型，每项带位置和签名行。基于 SCIP 精确图谱，单次查库约几十毫秒；depth=2 可再往下一层。需要看代码正文时设 include_code（最多 3 段）。仓库没有 SCIP 时退回按名字 grep，标 precision=approximate。",
+    "description": "追调用链时首选它（谁调用它、它调用了谁、接口方法的实现在哪），比用 grep_repository 逐层追更快更准。读到一段代码后，查它相关的代码：给仓库 + 文件 + 行号（或符号名），返回所在定义、它调用的函数（接口方法会展开到具体实现）、调用它的地方、它用到的类型，每项带位置和签名行。基于 SCIP 精确图谱，单次查库约几十毫秒；depth=2 可再往下一层。需要看代码正文时设 include_code（最多 3 段）。仓库没有 SCIP 时退回按名字 grep，标 precision=approximate。",
     "endpoint": "/api/mcp/tools/expand_code_context/",
     "inputSchema": {
       "additionalProperties": true,
@@ -2499,7 +2499,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "检索 · 找相关仓与代码位置"
     },
-    "description": "找代码的首选入口：给一段自由文本（可含接口路径、文件:行号、函数名、错误码、仓库名），一次返回相关仓（附来源标签：named 点名 / endpoint 接口命中 / service_prefix / semantic 语义）和相关文件位置（仓、文件、行号、一行预览、分数），默认不带正文。有字面量时在相关仓或全部仓精确搜索；否则在前 3 个相关仓做向量检索，并用 jev 判断哪些文件值得读。拿到位置后用 get_repository_file 按行号读、用 expand_code_context 看上下游。结果多时用 next_cursor 续页；detail=snippets 每条附 20 行代码。",
+    "description": "找代码的第一步，已经包含选仓，不要先调 route_repositories 或 get_repository。给一段自由文本（可含接口路径、文件:行号、函数名、错误码、仓库名，中文业务描述直接用原话），一次返回相关仓（附来源标签：named 点名 / endpoint 接口命中 / service_prefix / semantic 语义）和相关文件位置（仓、文件、行号、一行预览、分数），默认不带正文。有字面量时在相关仓或全部仓精确搜索；否则在前 3 个相关仓做向量检索，并用 jev 判断哪些文件值得读。推荐流程：问题里有 HTTP 接口路径时先用 describe_api；其余先调本工具，挑排名前 1～2 的文件用 get_repository_file 按行号读（前后约 20 行），要看上下游时用 expand_code_context。一般 6 次调用以内能答完，能回答就停。已知目标仓时传 scope=repositories 和 repositories（仓名或 ID，最多 5 个）。status=no_results 时按 suggestions 换问法，不要猜标识符去 grep。结果多时用 next_cursor 续页；detail=snippets 每条附 20 行代码。",
     "endpoint": "/api/mcp/tools/find_code/",
     "inputSchema": {
       "additionalProperties": true,
@@ -6258,7 +6258,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "仓库 · 元数据与索引状态"
     },
-    "description": "查询单个仓库的元数据与索引状态（默认分支、索引健康度等）。",
+    "description": "查询单个仓库的元数据与索引状态（默认分支、索引健康度等）。repository_id 只接受仓库 UUID（取自 find_code 或 route_repositories 的返回），不接受仓库名或 GitLab 路径。找代码不需要先调它，直接用 find_code。",
     "endpoint": "/api/mcp/tools/get_repository/",
     "inputSchema": {
       "additionalProperties": true,
@@ -6303,7 +6303,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "仓库 · 读取文件"
     },
-    "description": "读取仓库内单个文件内容（支持行范围截取）。优先从本地 git 镜像读取完整文件（source=\"git\"，行号精确），镜像不可用时回退索引 chunk 拼接（source=\"index\"）。",
+    "description": "读取仓库内单个文件内容（支持行范围截取）。按 find_code / expand_code_context 给出的行号读，传 start_line 和 end_line（一般前后各约 20 行），不要整文件读；repository_id 用返回结果里的仓库 UUID。优先从本地 git 镜像读取完整文件（source=\"git\"，行号精确），镜像不可用时回退索引 chunk 拼接（source=\"index\"）。",
     "endpoint": "/api/mcp/tools/get_repository_file/",
     "inputSchema": {
       "additionalProperties": true,
@@ -6899,7 +6899,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "分析 · 精确文本检索（grep）"
     },
-    "description": "在仓库本地 git 镜像快照上做精确文本检索（ripgrep / git grep，确定性全量结果）。与 search_rag_chunks 的语义召回互补：「穷举所有出现位置」类问题（字面量 / 符号引用 / 跳转路径枚举）必须用这个，语义检索保证不了全量。默认单仓（repository_id）；跨仓需显式 opt-in（repository_ids 数组或 all_repositories=true），结果按仓库分组。默认锁定到与 RAG 索引一致的 commit 快照（matches_index=true）。建议先用 output_mode=files_only 看命中分布，再用 content + context_lines 取关键上下文。",
+    "description": "已知字面量（错误码、配置键、函数名）或要穷举全部出现位置时用；用中文业务描述找代码请先用 find_code，不要靠猜标识符 grep。在仓库本地 git 镜像快照上做精确文本检索（ripgrep / git grep，确定性全量结果）。与 search_rag_chunks 的语义召回互补：「穷举所有出现位置」类问题（字面量 / 符号引用 / 跳转路径枚举）必须用这个，语义检索保证不了全量。默认单仓（repository_id）；跨仓需显式 opt-in（repository_ids 数组或 all_repositories=true），结果按仓库分组。默认锁定到与 RAG 索引一致的 commit 快照（matches_index=true）。建议先用 output_mode=files_only 看命中分布，再用 content + context_lines 取关键上下文。",
     "endpoint": "/api/mcp/tools/grep_repository/",
     "inputSchema": {
       "additionalProperties": true,
@@ -7489,7 +7489,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "仓库 · 目录浏览"
     },
-    "description": "列出仓库目录结构（支持分页与递归）。用于浏览项目布局。",
+    "description": "列出仓库目录结构（支持分页与递归）。用于浏览项目布局；找具体代码请用 find_code，不要逐层翻目录。",
     "endpoint": "/api/mcp/tools/list_repository_files/",
     "inputSchema": {
       "additionalProperties": true,
@@ -9223,7 +9223,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "仓库 · 路由发现"
     },
-    "description": "根据需求描述路由到最相关的已索引仓库，返回排序后的候选仓库与索引健康度。仓库发现的第一步。",
+    "description": "只想知道该找哪个仓、不需要代码位置时用。找代码请直接调 find_code（已经包含选仓），不要先调本工具再搜。根据需求描述路由到最相关的已索引仓库，返回排序后的候选仓库（repository_id 即仓库 UUID）与索引健康度。query 不超过 1000 字，top_k 取 1～10。",
     "endpoint": "/api/mcp/tools/route_repositories/",
     "inputSchema": {
       "additionalProperties": true,
@@ -9586,7 +9586,7 @@ export const FRIDAY_TOOLS: FridayToolDefinition[] = [
       "readOnlyHint": true,
       "title": "分析 · GraphRAG 混合检索"
     },
-    "description": "在指定仓库做 Graph RAG 混合检索（语义 + 关键词 + 图谱扩散），返回相关代码块与关系边；related_code 附带顺着调用和引用关系找到的关联代码（被调用的实现、调用方页面等，带代码）。代码证据收集的主力工具。",
+    "description": "在指定仓库做 Graph RAG 混合检索（语义 + 关键词 + 图谱扩散），返回相关代码块与关系边；related_code 附带顺着调用和引用关系找到的关联代码（被调用的实现、调用方页面等，带代码）。已经知道目标仓、想一次拿到成段代码和顺着调用链补上的关联代码时用，适合“从接口到数据层怎么走”这类流程题；只需要定位文件时先用 find_code。",
     "endpoint": "/api/mcp/tools/search_rag_chunks/",
     "inputSchema": {
       "additionalProperties": true,
